@@ -1,73 +1,85 @@
 package org.bnjax3.noitacraft.other;
 
-import net.minecraft.item.Item;
-import net.minecraft.nbt.CompoundNBT;
-import net.minecraft.nbt.ListNBT;
-import net.minecraft.nbt.StringNBT;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.text.TranslationTextComponent;
-import net.minecraftforge.registries.ForgeRegistries;
+
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
 import org.bnjax3.noitacraft.Noitacraft;
 import org.bnjax3.noitacraft.item.SpellItem;
 
 public abstract class Utils {
     // shit name i know
     public static final int UNIVERSAL_SLOT_PIXEL_SEPARATION = 18; // USPS for shrot
-    private static final char charForFillingThatIMayChange = ' '; // CFFTIMC for short
+    private static final char CFFTIMC = ' '; // CharForFillingThatIMayChange for long
 
-    public static TranslationTextComponent addCharUntilLenghtX(TranslationTextComponent textComponent, int lenght, char filler){
-        for (int i = 0;  i < lenght - textComponent.getString().length(); i++){
-            textComponent.append(String.valueOf(filler));
+    public static MutableComponent addCharUntilLength(MutableComponent textComponent, String data, int length){
+        for (int i = 0; i < length - textComponent.getString().length() - data.length(); i++){
+            textComponent.append(String.valueOf(CFFTIMC));
         }
+        textComponent.append(data);
         return textComponent;
     }
-
-    public static TranslationTextComponent FormatTooltipData(String resourceLocation, boolean data){
-        TranslationTextComponent text = new TranslationTextComponent(resourceLocation);
-        return (TranslationTextComponent) addCharUntilLenghtX(text, 20, charForFillingThatIMayChange).append(String.valueOf(data));
-    }
-    public static TranslationTextComponent FormatTooltipData(String resourceLocation, int data){
-        TranslationTextComponent text = new TranslationTextComponent(resourceLocation);
-        return (TranslationTextComponent) addCharUntilLenghtX(text, 20, charForFillingThatIMayChange).append(String.valueOf(data));
-    }
-    public static TranslationTextComponent FormatTooltipData(String resourceLocation, float data){
-        TranslationTextComponent text = new TranslationTextComponent(resourceLocation);
-        return (TranslationTextComponent) addCharUntilLenghtX(text, 20, charForFillingThatIMayChange).append(String.valueOf(data));
-    }
-    public static TranslationTextComponent FormatTooltipData(String resourceLocation, String data){
-        TranslationTextComponent text = new TranslationTextComponent(resourceLocation);
-        return (TranslationTextComponent) addCharUntilLenghtX(text, 20, charForFillingThatIMayChange).append(data);
-    }
-    public static TranslationTextComponent FormatSpellDescription(SpellItem item){
-        String resourceLocation = "tooltip.noitacraft." + item.getRegistryName().getPath();
-        TranslationTextComponent text = new TranslationTextComponent(resourceLocation);
-        return text;
+    public static MutableComponent FormatTooltipData(String resourceLocation, String data){
+        MutableComponent text = Component.translatable(resourceLocation);
+        return addCharUntilLength(text, data,20);
     }
 
-    // despues hay que anadir la funcionalidad del mana aca
-    public static CompoundNBT toNBT(SpellItem[] spellItems) {
-        CompoundNBT nbt = new CompoundNBT();
-        ListNBT list = new ListNBT();
-        for(SpellItem spellItem : spellItems){
+    public static MutableComponent FormatTooltipData(String resourceLocation, int data, String extra)
+    { return FormatTooltipData(resourceLocation, data + extra);}
+    public static MutableComponent FormatTooltipData(String resourceLocation, float data, String extra)
+    { return FormatTooltipData(resourceLocation, Utils.Textify(data) + extra );}
+    public static MutableComponent FormatTooltipData(String resourceLocation, boolean data, String extra)
+    { return FormatTooltipData(resourceLocation, Utils.Textify(data) + extra);}
+    public static MutableComponent FormatTooltipData(String resourceLocation, int data)
+    { return FormatTooltipData(resourceLocation, data, "");}
+    public static MutableComponent FormatTooltipData(String resourceLocation, float data)
+    { return FormatTooltipData(resourceLocation, data, "");}
+    public static MutableComponent FormatTooltipData(String resourceLocation, boolean data)
+    { return FormatTooltipData(resourceLocation, data, "");}
+
+
+    public static MutableComponent FormatSpellDescription(SpellItem item){
+        String resourceLocation = "tooltip." + item.getDescriptionId().substring(5);
+        return Component.translatable(resourceLocation);
+    }
+
+    public static String Textify(boolean v){
+        return v ? Component.translatable("generic.noitacraft.true").getString() : Component.translatable("generic.noitacraft.false").getString();
+    }
+
+    public static String Textify(float v){
+        return (v % 1 != 0) ? String.valueOf(v) : String.valueOf((int) v);
+    }
+
+    public static CompoundTag toWandNBT(SpellItem[] spellItems) {
+        CompoundTag nbt = new CompoundTag();
+        ListTag list = new ListTag();
+
+        for (SpellItem spellItem : spellItems) {
             if (spellItem != null) {
-                list.add(StringNBT.valueOf(spellItem.spellName));
+                list.add(StringTag.valueOf(spellItem.spell.name));
             } else {
-                list.add(StringNBT.valueOf("null"));
+                list.add(StringTag.valueOf("null"));
             }
         }
+
         nbt.put("SpellItems", list);
         return nbt;
     }
     // y aca tmb
-    public static SpellItem[] fromNBT(CompoundNBT nbt) {
-        ListNBT spellsNBT = nbt.getList("SpellItems", 8);
+    public static SpellItem[] fromWandNBT(CompoundTag nbt) {
+        ListTag spellsNBT = nbt.getList("SpellItems", Tag.TAG_STRING);
         SpellItem[] spellItems = new SpellItem[spellsNBT.size()];
-        for (int i = 0; i < spellsNBT.size(); i++){
-            Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(Noitacraft.MOD_ID, spellsNBT.getString(i)));
-            if (item != null){
-                if (item instanceof SpellItem){
-                    spellItems[i] = (SpellItem) item;
-                }
+        for (int i = 0; i < spellsNBT.size(); i++) {
+            String name = spellsNBT.getString(i);
+            var item = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(Noitacraft.MOD_ID, name));
+            if (item instanceof SpellItem spellItem) {
+                spellItems[i] = spellItem;
             } else {
                 spellItems[i] = null;
             }

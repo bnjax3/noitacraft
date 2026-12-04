@@ -1,13 +1,14 @@
 package org.bnjax3.noitacraft.wand;
 
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.world.World;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import org.bnjax3.noitacraft.item.SpellItem;
 import org.bnjax3.noitacraft.spell.main_classes.*;
 
 import javax.annotation.Nonnull;
 import java.util.*;
 
+@SuppressWarnings("ClassCanBeRecord")
 public class Wand {
     // unchangeable
     public final boolean Shuffle;
@@ -34,12 +35,12 @@ public class Wand {
         SpeedMult = speedMult;
     }
 
-    public void Cast(World world, PlayerEntity player, SpellGroup[] spellGroups, int groupIndex){
-        spellGroups[groupIndex].Cast(player, world, player.getEyePosition(1), player.getViewVector(1));
+    public void Cast(Level level, Player player, SpellGroup[] spellGroups, int groupIndex){
+        spellGroups[groupIndex].Cast(player, level, player.getEyePosition(1), player.getViewVector(1));
 
     }
 
-
+    @SuppressWarnings("CommentedOutCode")
     public SpellGroup[] GroupSpellsInWand(Spell[] spells){
         // System.out.println("function called");
         // System.out.println("Spells in wand : \n"+Arrays.toString(spells));
@@ -112,16 +113,10 @@ public class Wand {
 
         return spellGroups.toArray(new SpellGroup[0]);
     }
-    private boolean isArrayNull(Spell[] spells){
-        for (Spell s: spells) {
-            if (s != null) {
-                return false;
-            }
-        }
-        return true;
-    }
+
     // reciem e doy cuenta que esta desactualizado respecto a la otra funcion AAAAAAAAAAAAAAAAA
     // o no, puede ser que no, no entiendo mi codigo
+    @SuppressWarnings("CommentedOutCode")
     public SpellGroup getTriggerPayload(Spell[] spells, int indexToStart, int count, int parentTriggerIndex){
         // System.out.println("------ trying to get trigger " + indexToStart + " payload ------");
         int index = indexToStart;
@@ -139,7 +134,7 @@ public class Wand {
             }
             // if trying to wrap to the parent trigger, return no payload
             if (index == parentTriggerIndex){
-                System.out.println("attempted to draw parent trigger, payload is null for spell " + index);
+                // System.out.println("attempted to draw parent trigger, payload is null for spell " + index);
                 if (!payloadGroupHash.isEmpty()){
                     return new SpellGroup(new ArrayList<>(payloadGroupHash.values()), this);
                 } else {
@@ -165,9 +160,7 @@ public class Wand {
                             spell = new LoadedTimerSpell((TimerSpell) spell, payload);
                         }
 
-                        if (payload == null) {
-                            System.out.println("Payload is checked as null for spell index " + index);
-                        }
+                        // if (payload == null) System.out.println("Payload is checked as null for spell index " + index);
                     }
                 }
                 payloadGroupHash.put(index, spell);
@@ -179,6 +172,7 @@ public class Wand {
 
     // will see if a certain spell is already on the group by comparing the index (slot of the wand) its in
     // (two spells should not be able to have the same index)
+    // ok this is a really shit way of doing it i think, really large spells could take ages to compile
     private boolean groupAlreadyContains(HashMap<Integer, Spell> groupHash, int indexOfSpell) {
         for (int i : groupHash.keySet()){
             if (i == indexOfSpell){

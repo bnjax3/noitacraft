@@ -1,6 +1,6 @@
 {
     "parent": "item/generated",
     "textures": {
-        "layer0": "noitacraft:item/bounces_plus"
+        "layer0": "noitacraft:item/spell/bounces_plus"
     }
 }

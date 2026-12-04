@@ -1,8 +1,9 @@
 package org.bnjax3.noitacraft.wand;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.util.math.vector.Vector3d;
-import net.minecraft.world.World;
+
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import org.bnjax3.noitacraft.spell.main_classes.*;
 
 import java.util.ArrayList;
@@ -17,7 +18,7 @@ public class SpellGroup {
         spellProperties = new SpellProperties(wand);
     }
 
-    public int Cast(Entity entity, World world, Vector3d position, Vector3d viewVector){
+    public int Cast(Entity entity, Level world, Vec3 position, Vec3 viewVector){
         for (Spell spell : Spells){
             spell.Modify(this);
         }

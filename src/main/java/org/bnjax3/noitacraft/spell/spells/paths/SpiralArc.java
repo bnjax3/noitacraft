@@ -6,14 +6,14 @@ import org.bnjax3.noitacraft.spell.main_classes.SpellProperties;
 import org.bnjax3.noitacraft.spell.projectile.MagicProjectile;
 
 public class SpiralArc extends ModifierSpell {
-    public SpiralArc(SpellProperties properties) {
-        super(properties);
+    public SpiralArc(String name, SpellProperties properties) {
+        super(name, properties);
     }
 
     @Override
     public void ExecuteOnProjectileTick(MagicProjectile projectile) {
-        float xRot = projectile.xRot + ((float) 3 / projectile.getTicksAlive());
-        float yRot = projectile.yRot;
+        float xRot = projectile.getXRot() + ((float) 3 / projectile.getTicksAlive());
+        float yRot = projectile.getYRot();
         double h = projectile.getDeltaMovement().length();
         System.out.println("spiral");
         double x = h * Math.sin(yRot * Mather.DegToRad);

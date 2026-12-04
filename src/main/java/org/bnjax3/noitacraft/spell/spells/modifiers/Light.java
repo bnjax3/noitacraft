@@ -1,18 +1,13 @@
 package org.bnjax3.noitacraft.spell.spells.modifiers;
 
-import net.minecraft.block.BlockState;
-import net.minecraft.util.math.BlockPos;
 import org.bnjax3.noitacraft.spell.main_classes.ModifierSpell;
 import org.bnjax3.noitacraft.spell.main_classes.SpellProperties;
 import org.bnjax3.noitacraft.spell.projectile.MagicProjectile;
 
 public class Light extends ModifierSpell {
     public final int intensity;
-    BlockPos blockPosOfLastTick;
-    BlockState blockStateOfLastTick;
-    BlockState currentBlockState;
-    public Light(int intensity, int manaDrain) {
-        super(new SpellProperties().setManaDrain(manaDrain));
+    public Light(String name, int intensity, int manaDrain) {
+        super(name, new SpellProperties().setManaDrain(manaDrain));
         this.intensity = intensity;
     }
 

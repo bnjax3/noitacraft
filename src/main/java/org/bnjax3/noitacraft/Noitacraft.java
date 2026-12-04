@@ -1,48 +1,38 @@
 package org.bnjax3.noitacraft;
 
-import net.minecraft.block.Block;
-import net.minecraft.client.gui.ScreenManager;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.RegistryEvent;
-import net.minecraftforge.event.entity.living.LivingAttackEvent;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.InterModComms;
-import net.minecraftforge.fml.client.registry.RenderingRegistry;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.fml.event.lifecycle.InterModEnqueueEvent;
-import net.minecraftforge.fml.event.lifecycle.InterModProcessEvent;
-import net.minecraftforge.fml.event.server.FMLServerStartingEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-import org.bnjax3.noitacraft.client.render.BouncyBallRenderer;
-import org.bnjax3.noitacraft.client.render.DiscProjectileRenderer;
-import org.bnjax3.noitacraft.registry.ModBlocks;
-import org.bnjax3.noitacraft.registry.ModContainers;
-import org.bnjax3.noitacraft.registry.ModEntities;
-import org.bnjax3.noitacraft.client.render.SparkBoltRenderer;
-import org.bnjax3.noitacraft.gui.screen.screens.WandAltarScreen;
-import org.bnjax3.noitacraft.registry.ModItems;
-import org.bnjax3.noitacraft.registry.ModTileEntities;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import org.bnjax3.noitacraft.registry.*;
+import com.mojang.logging.LogUtils;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.server.ServerStartingEvent;
 
-// The value here should match an entry in the META-INF/mods.toml file
-@Mod("noitacraft")
+import java.awt.*;
+
+// The value here should match an entry in the META-INF/neoforge.mods.toml file
+@Mod(Noitacraft.MOD_ID)
 public class Noitacraft {
-
-    // Directly reference a log4j logger.
-    private static final Logger LOGGER = LogManager.getLogger();
+    // Define mod id in a common place for everything to reference
     public static final String MOD_ID = "noitacraft";
-    public Noitacraft() {
-        IEventBus eventBus = FMLJavaModLoadingContext.get().getModEventBus();
+    // Directly reference a slf4j logger
+    public static final org.slf4j.Logger LOGGER = LogUtils.getLogger();
+
+    // The constructor for the mod class is the first code that is run when your mod is loaded.
+    // FML will recognize some parameter types like IEventBus or ModContainer and pass them in automatically.
+    public Noitacraft(IEventBus eventBus, ModContainer modContainer) {
         /*
-        TODO: as of 15/03/26  damn its hard not to get distracted with other projects
+        TODO: as of 29/11/26 DAMN THIS PROJECT IS OLD
         --- Short term ---
-
-
+        Make everything work again
         THEN:
+        - Sprites BOOOOOo
         - Make more spells
         - Make more projectiles
         - Make more wands
@@ -74,66 +64,62 @@ public class Noitacraft {
            (and fix the spell propeties thingy because im not sure if it works with other
             special properties like those in the OnCast method)
          */
-
+        // Register the commonSetup method for modloading
+        eventBus.addListener(this::commonSetup);
+        /*
         ModBlocks.register(eventBus);
         ModTileEntities.register(eventBus);
         ModEntities.register(eventBus);
         ModItems.register(eventBus);
         ModContainers.register(eventBus);
+        // Register the Deferred Register to the mod event bus so blocks get registered
+         */
+        EntityBlocks.register(eventBus);
+        Blocks.register(eventBus);
+        Items.register(eventBus);
+        CreativeTabs.register(eventBus);
+        Menus.register(eventBus);
+        Entities.register(eventBus);
+        // Register ourselves for server and other game events we are interested in.
+        // Note that this is necessary if and only if we want *this* class (Noitacraft) to respond directly to events.
+        // Do not add this line if there are no @SubscribeEvent-annotated functions in this class, like onServerStarting() below.
+        NeoForge.EVENT_BUS.register(this);
 
-
-        // Register the setup method for modloading
-        FMLJavaModLoadingContext.get().getModEventBus().addListener(this::setup);
-        // Register the enqueueIMC method for modloading
-        FMLJavaModLoadingContext.get().getModEventBus().addListener(this::enqueueIMC);
-        // Register the processIMC method for modloading
-        FMLJavaModLoadingContext.get().getModEventBus().addListener(this::processIMC);
-        // Register the doClientStuff method for modloading
-        FMLJavaModLoadingContext.get().getModEventBus().addListener(this::doClientStuff);
-
-        // Register ourselves for server and other game events we are interested in
-        MinecraftForge.EVENT_BUS.register(this);
+        // Register the item to a creative tab
+        eventBus.addListener(this::addCreative);
+        eventBus.addListener(this::registerCapabilities);
+        // Register our mod's ModConfigSpec so that FML can create and load the config file for us
+        modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }
 
-    private void setup(final FMLCommonSetupEvent event) {
-        // some preinit code
-
-    }
-    private void doClientStuff(final FMLClientSetupEvent event) {
-        // do something that can only be done on the client
-        ScreenManager.register(ModContainers.WAND_ALTAR_CONTAINER.get(), WandAltarScreen::new);
-        RenderingRegistry.registerEntityRenderingHandler(ModEntities.SPARK_BOLT_PROJECTILE.get(), SparkBoltRenderer::new);
-        RenderingRegistry.registerEntityRenderingHandler(ModEntities.BOUNCING_BURST_PROJECTILE.get(), BouncyBallRenderer::new);
-        RenderingRegistry.registerEntityRenderingHandler(ModEntities.DISC_PROJECTILE.get(), DiscProjectileRenderer::new);
+    private void commonSetup(FMLCommonSetupEvent event) {
+        // Some common setup code
     }
 
-    private void enqueueIMC(final InterModEnqueueEvent event) {
-        // some example code to dispatch IMC to another mod
-        InterModComms.sendTo("noitacraft", "helloworld", () -> {
+    // Add the example block item to the building blocks tab
+    private void addCreative(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey() == CreativeTabs.NOITACRAFT_GROUP.getKey()) {
+            Items.ANYTHING_ELSE.forEach(event::accept);
+        }
 
-            return "Hello world";
-        });
-    }
+        if (event.getTabKey() == CreativeTabs.WANDS_GROUP.getKey()) {
+            Items.WANDS.forEach(event::accept);
+        }
 
-    private void processIMC(final InterModProcessEvent event) {
-        // some example code to receive and process InterModComms from other mods
-
+        if (event.getTabKey() == CreativeTabs.SPELLS_GROUP.getKey()) {
+            Items.SPELLS.forEach(event::accept);
+        }
     }
 
     // You can use SubscribeEvent and let the Event Bus discover methods to call
     @SubscribeEvent
-    public void onServerStarting(FMLServerStartingEvent event) {
-        // do something when the server starts
+    public void onServerStarting(ServerStartingEvent event) {
+        // Do something when the server starts
     }
 
-    // You can use EventBusSubscriber to automatically subscribe events on the contained class (this is subscribing to the MOD
-    // Event bus for receiving Registry Events)
-    @Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.MOD)
-    public static class RegistryEvents {
-        @SubscribeEvent
-        public static void onBlocksRegistry(final RegistryEvent.Register<Block> blockRegistryEvent) {
-            // register a new block here
-
-        }
+    public void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, EntityBlocks.WAND_ALTAR_ENTITY.get(),
+            (blockEntity, side) -> blockEntity.getItemHandler());
     }
 }
+

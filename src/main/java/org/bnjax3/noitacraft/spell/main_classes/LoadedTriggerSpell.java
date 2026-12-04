@@ -1,10 +1,9 @@
 package org.bnjax3.noitacraft.spell.main_classes;
 
-import net.minecraft.entity.EntityType;
-import net.minecraft.util.math.BlockRayTraceResult;
-import net.minecraft.util.math.EntityRayTraceResult;
-import net.minecraft.util.math.RayTraceResult;
-import net.minecraftforge.fml.RegistryObject;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import org.bnjax3.noitacraft.spell.projectile.MagicProjectile;
 import org.bnjax3.noitacraft.wand.SpellGroup;
 
@@ -12,21 +11,21 @@ public class LoadedTriggerSpell extends TriggerSpell {
     public final SpellGroup payload;
 
     public LoadedTriggerSpell(TriggerSpell spell, SpellGroup payload) {
-        super(spell.projectileRegistryObject, spell.projectileProperties, spell.count);
+        super(spell.name, spell.projectileRegistryObject, spell.projectileProperties, spell.count);
         this.payload = payload;
     }
 
     @Override
-    public void ExecuteOnHit(MagicProjectile magicProjectile, RayTraceResult rayTraceResult) {
-        if (rayTraceResult instanceof BlockRayTraceResult){
+    public void ExecuteOnHit(MagicProjectile magicProjectile, HitResult rayTraceResult) {
+        if (rayTraceResult instanceof BlockHitResult){
             // fixed
-            magicProjectile.bounce(((BlockRayTraceResult) rayTraceResult).getDirection());
+            magicProjectile.bounce(((BlockHitResult) rayTraceResult).getDirection());
             CastPayload(magicProjectile);
-            magicProjectile.remove();
+            magicProjectile.remove(Entity.RemovalReason.KILLED);
         }
-        if (rayTraceResult instanceof EntityRayTraceResult){
+        if (rayTraceResult instanceof EntityHitResult){
             CastPayload(magicProjectile);
-            magicProjectile.remove();
+            magicProjectile.remove(Entity.RemovalReason.KILLED);
         }
     }
 
@@ -41,7 +40,7 @@ public class LoadedTriggerSpell extends TriggerSpell {
             System.out.println("Payload is null");
             return;
         }
-        payload.Cast(projectile.getOwner(), projectile.getCommandSenderWorld(), projectile.position(), projectile.getDeltaMovement().normalize());
+        payload.Cast(projectile.getOwner(), projectile.level(), projectile.position(), projectile.getDeltaMovement().normalize());
     }
 
     @Override

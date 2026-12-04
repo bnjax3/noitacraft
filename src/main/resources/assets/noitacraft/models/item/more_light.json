@@ -1,6 +1,6 @@
 {
     "parent": "item/generated",
     "textures": {
-        "layer0": "noitacraft:item/more_light"
+        "layer0": "noitacraft:item/spell/more_light"
     }
 }

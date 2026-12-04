@@ -1,30 +1,35 @@
 package org.bnjax3.noitacraft.spell.main_classes;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.util.math.BlockRayTraceResult;
-import net.minecraft.util.math.RayTraceResult;
-import net.minecraft.util.math.vector.Vector3d;
-import net.minecraft.world.World;
-import net.minecraftforge.fml.RegistryObject;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec2;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import org.bnjax3.noitacraft.damageSources.DamageSources;
 import org.bnjax3.noitacraft.other.Mather;
 import org.bnjax3.noitacraft.spell.projectile.MagicProjectile;
 import org.bnjax3.noitacraft.wand.SpellGroup;
 
 import java.util.Random;
+import javax.annotation.Nullable;
 
+@SuppressWarnings("unused")
 public abstract class ProjectileSpell extends Spell {
 
     private float distPlayerFactor = 0.5f;
-    public final RegistryObject<? extends EntityType<? extends MagicProjectile>> projectileRegistryObject;
+    public final DeferredHolder<EntityType<?>, ? extends EntityType<? extends MagicProjectile>> projectileRegistryObject;
     public final ProjectileProperties projectileProperties;
-    public ProjectileSpell(RegistryObject<? extends EntityType<? extends MagicProjectile>>  projectileRegistryObject, ProjectileProperties projectileProperties) {
-        super();
+    public ProjectileSpell(String name, DeferredHolder<EntityType<?>, ? extends EntityType<? extends MagicProjectile>>  projectileRegistryObject, ProjectileProperties projectileProperties) {
+        super(name);
         this.projectileRegistryObject = projectileRegistryObject;
         this.projectileProperties = projectileProperties;
     }
-    public ProjectileSpell(int manaDrain, RegistryObject<? extends EntityType<? extends MagicProjectile>>  projectileRegistryObject, ProjectileProperties projectileProperties) {
-        super(manaDrain);
+    public ProjectileSpell(String name, int manaDrain, DeferredHolder<EntityType<?>, ? extends EntityType<? extends MagicProjectile>>  projectileRegistryObject, ProjectileProperties projectileProperties) {
+        super(name, manaDrain);
         this.projectileRegistryObject = projectileRegistryObject;
         this.projectileProperties = projectileProperties;
     }
@@ -35,32 +40,44 @@ public abstract class ProjectileSpell extends Spell {
     }
 
     @Override
-    public void ExecuteOnCast(SpellGroup spellGroup, Entity entity, World world, Vector3d position, Vector3d rotation) {
+    public void ExecuteOnCast(SpellGroup spellGroup, Entity entity, Level world, Vec3 position, Vec3 rotation) {
         Shoot(spellGroup, entity, world, position, rotation);
 
     }
 
-    public void Shoot(SpellGroup spellGroup, Entity owner, World world, Vector3d position, Vector3d DirVector){
+    public void Shoot(SpellGroup spellGroup, Entity owner, Level world, Vec3 position, Vec3 DirVector){
         if (!world.isClientSide) {
             position.add(DirVector.scale(this.distPlayerFactor));
             MagicProjectile projectile = new MagicProjectile(projectileRegistryObject.get(), position, world, this);
             projectile.setSpellGroup(spellGroup);
             projectile.setOwner(owner);
 
-            Vector3d spreadedRot = applySpread(DirVector, spellGroup.getSpellProperties().getSpread() + this.getSpread());
+            Vec3 spreadedRot = applySpread(DirVector, spellGroup.getSpellProperties().getSpread() + this.getSpread());
             projectile.shoot(spreadedRot.x, spreadedRot.y, spreadedRot.z, this.getSpeed() * spellGroup.getSpellProperties().getSpeedMult(), 0);
             world.addFreshEntity(projectile);
         }
-    };
+    }
 
-    public Vector3d applySpread(Vector3d dirVector, float spread){
+    public Vec3 applySpread(Vec3 dir, float spread){
         // dir vector is guaranteed to be unit i think
-        double radSpread = Math.max(spread, 0) * Mather.DegToRad;
+        float radSpread = (float) (Math.max(spread, 0) * Mather.DegToRad);
         Random random = new Random();
-        double theta = Mather.atan2(dirVector.y, dirVector.x) + (2 * random.nextDouble() - 1) * radSpread;
-        double phi = Math.acos(dirVector.z) + (2 * random.nextDouble() - 1) * radSpread;
+        // la idea es pensar un circulo aleatorio donde radSpread es el radio que va a ser multiplicado por un numero de 0 a 1
+        // y el angulo va a ir de 0 a 2pi
+        float r = random.nextFloat();
+        float a = (float) (random.nextFloat() * Math.PI * 2f);
+        Vec2 point = new Vec2((float) Math.cos(a) * r * radSpread, (float) Math.sin(a) * r * radSpread);
+
+        return gaussianSpread(dir, spread);
+    }
+
+    private Vec3 gaussianSpread(Vec3 dir, float spread){
+        float radSpread = (float) (Math.max(spread, 0) * Mather.DegToRad);
+        Random random = new Random();
+        double theta = Mather.atan2(dir.y, dir.x) + Math.clamp(random.nextGaussian() * 0.4D, -1, 1) * radSpread;
+        double phi = Math.acos(dir.z) + Math.clamp(random.nextGaussian() * 0.4D, -1, 1) * radSpread;
         phi = Math.min(Math.PI, phi);
-        return new Vector3d(Math.sin(phi) * Math.cos(theta), Math.sin(phi) * Math.sin(theta), Math.cos(phi));
+        return new Vec3(Math.sin(phi) * Math.cos(theta), Math.sin(phi) * Math.sin(theta), Math.cos(phi));
     }
 
     /*
@@ -79,9 +96,9 @@ public abstract class ProjectileSpell extends Spell {
 
 
 
-    public void ExecuteOnHit(MagicProjectile magicProjectile, RayTraceResult rayTraceResult){
-        if (rayTraceResult instanceof BlockRayTraceResult){
-            magicProjectile.remove();
+    public void ExecuteOnHit(MagicProjectile magicProjectile, HitResult rayTraceResult){
+        if (rayTraceResult instanceof BlockHitResult){
+            magicProjectile.remove(Entity.RemovalReason.KILLED);
         }
     }
 
@@ -159,6 +176,11 @@ public abstract class ProjectileSpell extends Spell {
     public ProjectileSpell setDistPlayerFactor(float distPlayerFactor) {
         this.distPlayerFactor = distPlayerFactor;
         return this;
+    }
+
+    public DamageSource getDamageSource(MagicProjectile projectile, @Nullable Entity owner){
+        // this can be overriden to change damage source of projectile
+        return DamageSources.genericSpell(projectile, owner);
     }
 }
 

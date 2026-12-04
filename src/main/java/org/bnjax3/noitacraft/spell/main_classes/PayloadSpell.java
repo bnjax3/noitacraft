@@ -1,21 +1,17 @@
 package org.bnjax3.noitacraft.spell.main_classes;
 
-import net.minecraft.entity.EntityType;
-import net.minecraftforge.fml.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import org.bnjax3.noitacraft.spell.projectile.MagicProjectile;
-import org.bnjax3.noitacraft.wand.SpellGroup;
-
-import javax.annotation.Nullable;
 
 public class PayloadSpell extends ProjectileSpell{
     public final int count;
 
-    public PayloadSpell(RegistryObject<? extends EntityType<? extends MagicProjectile>>  projectileRegistryObject, ProjectileProperties projectileProperties, int count){
-        super(projectileRegistryObject, projectileProperties);
+    public PayloadSpell(String name, DeferredHolder<net.minecraft.world.entity.EntityType<?>, ? extends net.minecraft.world.entity.EntityType<? extends MagicProjectile>> projectileRegistryObject, ProjectileProperties projectileProperties, int count){
+        super(name, projectileRegistryObject, projectileProperties);
         this.count = count;
     }
-    public PayloadSpell(RegistryObject<? extends EntityType<? extends MagicProjectile>>  projectileRegistryObject, ProjectileProperties projectileProperties) {
-        this(projectileRegistryObject, projectileProperties, 1);
+    public PayloadSpell(String name, DeferredHolder<net.minecraft.world.entity.EntityType<?>, ? extends net.minecraft.world.entity.EntityType<? extends MagicProjectile>> projectileRegistryObject, ProjectileProperties projectileProperties) {
+        this(name, projectileRegistryObject, projectileProperties, 1);
     }
 
 

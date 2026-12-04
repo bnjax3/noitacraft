@@ -1,38 +1,62 @@
 package org.bnjax3.noitacraft.gui.screen.screens;
 
-import com.mojang.blaze3d.matrix.MatrixStack;
-import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.client.gui.screen.inventory.ContainerScreen;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.text.ITextComponent;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
 import org.bnjax3.noitacraft.Noitacraft;
-import org.bnjax3.noitacraft.container.containers.WandAltarContainer;
+import org.bnjax3.noitacraft.menu.menus.WandAltarMenu;
+import org.bnjax3.noitacraft.item.WandItem;
+import org.jetbrains.annotations.NotNull;
 
-public class WandAltarScreen extends ContainerScreen<WandAltarContainer> {
-    private final ResourceLocation GUI = new ResourceLocation(Noitacraft.MOD_ID, "textures/gui/wand_altar_gui.png");
+public class WandAltarScreen extends AbstractContainerScreen<WandAltarMenu> {
+    WandAltarMenu menu;
+    private static final ResourceLocation GUI = ResourceLocation.fromNamespaceAndPath(
+            Noitacraft.MOD_ID,
+            "textures/gui/wand_altar_gui.png"
+    );
 
-    public WandAltarScreen(WandAltarContainer wandAltarContainer, PlayerInventory inventory, ITextComponent textComponent) {
-        super(wandAltarContainer, inventory, textComponent);
+    private static final ResourceLocation SLOT = ResourceLocation.fromNamespaceAndPath(
+            Noitacraft.MOD_ID,
+            "textures/gui/wand_altar_slot.png"
+    );
+
+    public WandAltarScreen(WandAltarMenu menu, Inventory inventory, Component title) {
+        super(menu, inventory, title);
         this.imageHeight = 200;
         this.inventoryLabelY = 108;
+        this.menu = menu;
     }
 
     @Override
-    public void render(MatrixStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
-        this.renderTooltip(matrixStack,mouseX,mouseY);
+    public void render(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
+        this.renderTooltip(guiGraphics, mouseX, mouseY);
     }
 
     @Override
-    protected void renderBg(MatrixStack matrixStack, float f, int x, int y) {
-        RenderSystem.color4f(1,1,1,1);
-        assert this.minecraft != null;
-        this.minecraft.getTextureManager().bind(GUI);
-        int left = this.getGuiLeft();
-        int top = this.getGuiTop();
-        this.blit(matrixStack, left, top, 0, 0, this.getXSize(), this.getYSize());
-    }
+    protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
+        int left = this.leftPos;
+        int top = this.topPos;
+        int counter = 0;
 
+        guiGraphics.blit(GUI, left, top, 0, 0, this.imageWidth, this.imageHeight);
+        // esto tendria que graficar todos los slots supuestamente
+        ItemStack wandItemStack = this.menu.getItems().get(36);
+        if ((wandItemStack.getItem() instanceof WandItem) && !wandItemStack.isEmpty()){
+            counter = ((WandItem) wandItemStack.getItem()).wand.Capacity;
+        }
+        for (int i = 0; i <= 2; i++){
+            int posy = i*18 + 9 + 91;
+            for (int j = 0; j <= 8; j++){
+                int posx = j*18 + 9 + 150;
+                if (counter == 0) return;
+                guiGraphics.blit(SLOT, posx, posy, 0, 0, 18, 18, 18, 18);
+                counter--;
+            }
+        }
+    }
 }

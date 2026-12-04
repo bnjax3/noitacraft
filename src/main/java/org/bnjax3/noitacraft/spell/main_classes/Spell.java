@@ -1,27 +1,33 @@
 package org.bnjax3.noitacraft.spell.main_classes;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.math.vector.Vector3d;
-import net.minecraft.world.World;
+
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import org.bnjax3.noitacraft.spell.projectile.MagicProjectile;
 import org.bnjax3.noitacraft.wand.SpellGroup;
 
+import net.minecraft.world.level.Level;
+
 public class Spell {
+    public String name; // thought it was better practice to store the name here
     public SpellProperties properties;
     private int uses = -1;
-    public Spell(SpellProperties projectileProperties){
+    public Spell(String name, SpellProperties projectileProperties){
+        this.name = name;
         this.properties = projectileProperties;
     }
-    public Spell(){
+    public Spell(String name){
+        this.name = name;
         this.properties = new SpellProperties();
     }
 
-    public Spell(int manaDrain){
+    public Spell(String name, int manaDrain){
+        this.name = name;
         this.properties = new SpellProperties().setManaDrain(manaDrain);
     }
 
-    public void Cast(SpellGroup spellGroup, Entity entity, World world, Vector3d position, Vector3d rotation){
+    public void Cast(SpellGroup spellGroup, Entity entity, Level world, Vec3 position, Vec3 rotation){
         ExecuteBeforeCast(spellGroup, entity, world, position, rotation);
         ExecuteOnCast(spellGroup, entity, world, position, rotation);
         ExecuteAfterCast(spellGroup, entity, world, position, rotation);
@@ -35,24 +41,24 @@ public class Spell {
     }
 
 
-    public void ExecuteOnCast(SpellGroup spellGroup, Entity entity, World world, Vector3d position, Vector3d rotation){
+    public void ExecuteOnCast(SpellGroup spellGroup, Entity entity, Level world, Vec3 position, Vec3 rotation){
 
     }
-    public void ExecuteBeforeCast(SpellGroup spellGroup, Entity entity, World world, Vector3d position, Vector3d rotation){
+    public void ExecuteBeforeCast(SpellGroup spellGroup, Entity entity, Level world, Vec3 position, Vec3 rotation){
 
     }
-    public void ExecuteAfterCast(SpellGroup spellGroup, Entity entity, World world, Vector3d position, Vector3d rotation){
+    public void ExecuteAfterCast(SpellGroup spellGroup, Entity entity, Level world, Vec3 position, Vec3 rotation){
 
     }
     public void ExecuteOnProjectileTick(MagicProjectile projectile){
         // function is executed by every projectile in the spell group every tick
     }
 
-    public void ExecuteOnDeath(PlayerEntity owner, World level, MagicProjectile magicProjectile) {
+    public void ExecuteOnDeath(Player owner, Level level, MagicProjectile magicProjectile) {
 
     }
 
-    public void ExecuteOnDespawn(PlayerEntity owner, World level, MagicProjectile magicProjectile){
+    public void ExecuteOnDespawn(Player owner, Level level, MagicProjectile magicProjectile){
 
     }
 

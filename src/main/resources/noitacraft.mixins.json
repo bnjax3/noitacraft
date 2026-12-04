@@ -1,17 +1,12 @@
 {
-    "required": true,
-    "minVersion": "0.8",
-    "package": "org.bnjax3.noitacraft.mixin",
-    "compatibilityLevel": "JAVA_8",
-    "refmap": "noitacraft.refmap.json",
-    "mixins": [
-    ],
-    "client": [
-    ],
-    "injectors": {
-        "defaultRequire": 1
-    },
-    "overwrites": {
-        "requireAnnotations": true
-    }
+  "required": true,
+  "package": "org.bnjax3.noitacraft.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
 }

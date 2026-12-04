@@ -1,13 +1,14 @@
 package org.bnjax3.noitacraft.spell.main_classes;
 
-import net.minecraft.block.Block;
+
+import net.minecraft.world.level.block.Block;
 
 public class MaterialSpell extends Spell{
     public final Block material;
     public final boolean replace;
     public final int radius;
-    public MaterialSpell(SpellProperties spellProperties, Block material, boolean replace, int radius) {
-        super(spellProperties);
+    public MaterialSpell(String name, SpellProperties spellProperties, Block material, boolean replace, int radius) {
+        super(name, spellProperties);
         this.material = material;
         this.replace = replace;
         this.radius = radius;

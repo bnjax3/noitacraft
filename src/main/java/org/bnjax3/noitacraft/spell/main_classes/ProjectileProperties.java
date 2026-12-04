@@ -23,6 +23,7 @@ public class ProjectileProperties {
         this.friendlyFire = properties.friendlyFire;
         this.bounces = properties.bounces;
         this.gravity = properties.gravity;
+        this.knockback = properties.knockback;
     }
     public float getSpeed() {
         return speed;

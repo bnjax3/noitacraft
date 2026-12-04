@@ -1,122 +1,114 @@
 package org.bnjax3.noitacraft.block.blocks;
 
-import mcp.MethodsReturnNonnullByDefault;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockRenderType;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.DirectionalBlock;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.entity.player.ServerPlayerEntity;
-import net.minecraft.inventory.InventoryHelper;
-import net.minecraft.inventory.container.Container;
-import net.minecraft.inventory.container.INamedContainerProvider;
-import net.minecraft.item.BlockItemUseContext;
-import net.minecraft.state.DirectionProperty;
-import net.minecraft.state.StateContainer;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.ActionResultType;
-import net.minecraft.util.Direction;
-import net.minecraft.util.Hand;
-import net.minecraft.util.Rotation;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.BlockRayTraceResult;
-import net.minecraft.util.text.ITextComponent;
-import net.minecraft.util.text.TranslationTextComponent;
-import net.minecraft.world.IBlockReader;
-import net.minecraft.world.IWorld;
-import net.minecraft.world.World;
-import net.minecraftforge.fml.network.NetworkHooks;
-import org.bnjax3.noitacraft.container.containers.WandAltarContainer;
-import org.bnjax3.noitacraft.tileentity.tileentities.WandAltarTile;
-import org.bnjax3.noitacraft.registry.ModTileEntities;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.phys.BlockHitResult;
+import org.bnjax3.noitacraft.menu.menus.WandAltarMenu;
+import org.bnjax3.noitacraft.entityblock.entityblocks.WandAltarEntity;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
-@SuppressWarnings("all") // the lion doesnt concern himself with the small ide that barks
-public class WandAltarBlock extends DirectionalBlock {
+// the lion actually concerns himself a little with the small ide that barks
+public class WandAltarBlock extends BaseEntityBlock {
+
+    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 
     public WandAltarBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
-    public static final DirectionProperty FACING = DirectionalBlock.FACING;
 
     @Override
-    public boolean hasTileEntity(BlockState state) {
-        return true;
-    }
-    @Nullable
-    @Override
-    public TileEntity createTileEntity(BlockState state, IBlockReader world) {
-        return ModTileEntities.WAND_ALTAR_TILEENTITY.get().create();
-    }
-
-    @Override
-    @SuppressWarnings("deprecation")
-    @ParametersAreNonnullByDefault
-    public ActionResultType use(BlockState blockState, World world, BlockPos blockPos, PlayerEntity player, Hand hand, BlockRayTraceResult blockRayTraceResult) {
-        if (!world.isClientSide){
-            TileEntity tile = world.getBlockEntity(blockPos);
+    protected @NotNull InteractionResult useWithoutItem(@NotNull BlockState state, Level level, @NotNull BlockPos pos, @NotNull Player player, @NotNull BlockHitResult hitResult) {
+        if (!level.isClientSide){
+            BlockEntity blockEntity = level.getBlockEntity(pos);
             if (!player.isCrouching()){
-                if (tile instanceof WandAltarTile){
-                    INamedContainerProvider containerProvider = createContainerProvider(world, blockPos);
-                    NetworkHooks.openGui((ServerPlayerEntity) player, containerProvider, tile.getBlockPos());
+                if (blockEntity instanceof WandAltarEntity){
+                    player.openMenu(createMenuProvider(level, pos));
                 } else {
                     throw new IllegalStateException("The container provider is not¿¿¿");
                 }
             }
         }
-        return ActionResultType.SUCCESS;
+        return InteractionResult.sidedSuccess(level.isClientSide());
     }
 
-    private INamedContainerProvider createContainerProvider(World world, BlockPos pos){
-        return new INamedContainerProvider() {
+    private MenuProvider createMenuProvider(Level level, BlockPos pos) {
+        return new MenuProvider() {
             @Override
-            public ITextComponent getDisplayName() {
-                return new TranslationTextComponent("screen.noitacraft.wand_altar");
+            public @NotNull Component getDisplayName() {
+                return Component.translatable("container.noitacraft.wand_altar");
             }
 
-            @Nullable
             @Override
-            public Container createMenu(int i, PlayerInventory inventory, PlayerEntity player) {
-                return new WandAltarContainer(i, world, pos, inventory, player);
+            public @NotNull AbstractContainerMenu createMenu(int i, @NotNull Inventory inventory, @NotNull Player player) {
+                return new WandAltarMenu(i, inventory, level, pos);
+            }
+
+            @Override
+            public void writeClientSideData(@NotNull AbstractContainerMenu menu, @NotNull RegistryFriendlyByteBuf buffer) {
+                buffer.writeBlockPos(pos);
             }
         };
     }
 
     @Override
-    @SuppressWarnings("deprecation")
     @ParametersAreNonnullByDefault
-    public void onRemove(BlockState blockState, World world, BlockPos pos, BlockState blockState1, boolean b) {
-        TileEntity tileEntity = world.getBlockEntity(pos);
-        if (tileEntity instanceof WandAltarTile){
-            InventoryHelper.dropItemStack(world,pos.getX(),pos.getY(),pos.getZ(), ((WandAltarTile) tileEntity).getWandWithSpells());
+    public void onRemove(BlockState blockState, Level world, BlockPos pos, BlockState blockState1, boolean b) {
+        BlockEntity blockEntity = world.getBlockEntity(pos);
+        if (blockEntity instanceof WandAltarEntity){
+            Containers.dropItemStack(world,pos.getX(),pos.getY(),pos.getZ(), ((WandAltarEntity) blockEntity).getWandWithSpells());
         }
         super.onRemove(blockState, world, pos, blockState1, b);
     }
 
-    @SuppressWarnings("deprecation")
-    @MethodsReturnNonnullByDefault
-    @ParametersAreNonnullByDefault
-    public BlockRenderType getRenderShape(BlockState blockState) {
-        return BlockRenderType.MODEL;
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 
-    public BlockState getStateForPlacement(BlockItemUseContext blockItemUseContext) {
-        return this.defaultBlockState().setValue(FACING, blockItemUseContext.getNearestLookingDirection().getOpposite());
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING);
     }
 
-    protected void createBlockStateDefinition(StateContainer.Builder<Block, BlockState> blockStateBuilder) {
-        blockStateBuilder.add(FACING);
-    }
-
-    @SuppressWarnings("deprecation")
     @MethodsReturnNonnullByDefault
     @ParametersAreNonnullByDefault
     @Override
     public BlockState rotate(BlockState blockState, Rotation rotation) {
         return blockState.setValue(FACING, rotation.rotate(blockState.getValue(FACING)));
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(@NotNull BlockPos pos, @NotNull BlockState state) {
+        return new WandAltarEntity(pos, state);
+    }
+
+    @Override
+    protected @NotNull MapCodec<? extends BaseEntityBlock> codec() {
+        return simpleCodec(WandAltarBlock::new);
+    }
+
+    @Override
+    public @NotNull RenderShape getRenderShape(@NotNull BlockState state) {
+        return RenderShape.MODEL;
     }
 }

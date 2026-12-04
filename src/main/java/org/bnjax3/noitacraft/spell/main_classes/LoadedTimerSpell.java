@@ -1,12 +1,9 @@
 package org.bnjax3.noitacraft.spell.main_classes;
 
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.math.BlockRayTraceResult;
-import net.minecraft.util.math.EntityRayTraceResult;
-import net.minecraft.util.math.RayTraceResult;
-import net.minecraft.world.World;
-import net.minecraftforge.fml.RegistryObject;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import org.bnjax3.noitacraft.spell.projectile.MagicProjectile;
 import org.bnjax3.noitacraft.wand.SpellGroup;
 
@@ -16,23 +13,23 @@ public class LoadedTimerSpell extends TimerSpell {
     public int timer;
 
     public LoadedTimerSpell(TimerSpell spell, SpellGroup payload) {
-        super(spell.projectileRegistryObject, spell.projectileProperties, spell.count, spell.getProjectileLifetime());
+        super(spell.name, spell.projectileRegistryObject, spell.projectileProperties, spell.count, spell.getProjectileLifetime());
         this.payload = payload;
         shot = false;
         timer = spell.timerLifetime;
     }
 
     @Override
-    public void ExecuteOnHit(MagicProjectile magicProjectile, RayTraceResult rayTraceResult) {
-        if (rayTraceResult instanceof BlockRayTraceResult){
+    public void ExecuteOnHit(MagicProjectile magicProjectile, HitResult rayTraceResult) {
+        if (rayTraceResult instanceof BlockHitResult){
             // fixed
-            magicProjectile.bounce(((BlockRayTraceResult) rayTraceResult).getDirection());
+            magicProjectile.bounce(((BlockHitResult) rayTraceResult).getDirection());
             CastPayload(magicProjectile);
-            magicProjectile.remove();
+            magicProjectile.remove(Entity.RemovalReason.KILLED);
         }
-        if (rayTraceResult instanceof EntityRayTraceResult){
+        if (rayTraceResult instanceof EntityHitResult){
             CastPayload(magicProjectile);
-            magicProjectile.remove();
+            magicProjectile.remove(Entity.RemovalReason.KILLED);
         }
     }
 
