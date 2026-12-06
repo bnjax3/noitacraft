@@ -178,6 +178,13 @@ public abstract class ProjectileSpell extends Spell {
         return this;
     }
 
+    /**
+     * Sets the flag for if the projectile should bounce if it hits an entity
+     * */
+    public boolean bounceOnEntity(MagicProjectile projectile, HitResult hitResult){
+        return true;
+    }
+
     public DamageSource getDamageSource(MagicProjectile projectile, @Nullable Entity owner){
         // this can be overriden to change damage source of projectile
         return DamageSources.genericSpell(projectile, owner);

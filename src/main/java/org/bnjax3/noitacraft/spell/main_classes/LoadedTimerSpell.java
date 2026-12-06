@@ -23,7 +23,7 @@ public class LoadedTimerSpell extends TimerSpell {
     public void ExecuteOnHit(MagicProjectile magicProjectile, HitResult rayTraceResult) {
         if (rayTraceResult instanceof BlockHitResult){
             // fixed
-            magicProjectile.bounce(((BlockHitResult) rayTraceResult).getDirection());
+            magicProjectile.bouncePoint(((BlockHitResult) rayTraceResult).getDirection().getNormal());
             CastPayload(magicProjectile);
             magicProjectile.remove(Entity.RemovalReason.KILLED);
         }

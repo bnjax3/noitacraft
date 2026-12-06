@@ -94,7 +94,7 @@ public class Wand {
                                 // System.out.println(payload.Spells);
                                 // esto se saltearia los hechizos que hayan sido anadidos a la payload del trigger o timer
                                 // (pero crashea a la re bosta)
-                                index += payload.AmountOfSpells(0);
+                                index += payload.AmountOfSpells();
                             }
                         }
                     }

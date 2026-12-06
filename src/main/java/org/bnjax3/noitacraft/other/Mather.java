@@ -31,4 +31,11 @@ public class Mather {
     private static double convAtan2(double n, boolean returnDegrees){
         return returnDegrees ? n * RadToDeg : n;
     }
+
+    /**
+     * Returns the smaller of the distances between a to b and a to c
+     */
+    public static double minAbsDiff(double a, double b, double c) {
+        return Math.min(Math.abs(a - b), Math.abs(a - c));
+    }
 }
