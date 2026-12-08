@@ -18,8 +18,8 @@ public class LoadedTriggerSpell extends TriggerSpell {
     @Override
     public void ExecuteOnHit(MagicProjectile magicProjectile, HitResult rayTraceResult) {
         if (rayTraceResult instanceof BlockHitResult){
-            // fixed
-            magicProjectile.bouncePoint(((BlockHitResult) rayTraceResult).getDirection().getNormal());
+            // fixed ithink
+            magicProjectile.bounceAndPoint(((BlockHitResult) rayTraceResult).getDirection().getNormal());
             CastPayload(magicProjectile);
             magicProjectile.remove(Entity.RemovalReason.KILLED);
         }
@@ -37,7 +37,6 @@ public class LoadedTriggerSpell extends TriggerSpell {
 
     public void CastPayload(MagicProjectile projectile){
         if (payload == null) {
-            System.out.println("Payload is null");
             return;
         }
         payload.Cast(projectile.getOwner(), projectile.level(), projectile.position(), projectile.getDeltaMovement().normalize());

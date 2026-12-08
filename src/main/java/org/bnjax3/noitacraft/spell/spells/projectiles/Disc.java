@@ -6,6 +6,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import org.bnjax3.noitacraft.entity.projectiles.DiscProjectile;
@@ -27,12 +28,8 @@ public class Disc extends ProjectileSpell {
 
         Vec3 spreadedRot = applySpread(DirVector, spellGroup.getSpellProperties().getSpread() + this.getSpread());
         projectile.shoot(spreadedRot.x, spreadedRot.y, spreadedRot.z, this.getSpeed() * spellGroup.getSpellProperties().getSpeedMult(), 0);
-        System.out.println("Pre-Shoot Rotation");
-        System.out.println(spreadedRot);
         world.addFreshEntity(projectile);
     }
-
-
 
     @Override
     public void ExecuteOnDeath(Player owner, Level level, MagicProjectile magicProjectile) {
@@ -43,5 +40,10 @@ public class Disc extends ProjectileSpell {
             level.addParticle(ParticleTypes.CRIT, x, y, z, -x, -y + 0.2D, -z);
         }
         super.ExecuteOnDeath(owner, level, magicProjectile);
+    }
+
+    @Override
+    public boolean bounceOnEntity(MagicProjectile projectile, HitResult hitResult) {
+        return false;
     }
 }

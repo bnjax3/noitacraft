@@ -32,8 +32,6 @@ public class BouncyBall extends ProjectileSpell {
 
         Vec3 spreadedRot = applySpread(DirVector, spellGroup.getSpellProperties().getSpread() + this.getSpread());
         projectile.shoot(spreadedRot.x, spreadedRot.y, spreadedRot.z, this.getSpeed() * spellGroup.getSpellProperties().getSpeedMult(), 0);
-        System.out.println("Pre-Shoot Rotation");
-        System.out.println(spreadedRot);
         world.addFreshEntity(projectile);
     }
 

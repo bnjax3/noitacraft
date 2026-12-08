@@ -5,6 +5,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -16,14 +18,13 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.bnjax3.noitacraft.other.Debug;
 import org.bnjax3.noitacraft.other.Mather;
-import org.bnjax3.noitacraft.registry.Blocks;
 import org.bnjax3.noitacraft.spell.main_classes.ProjectileSpell;
 import org.bnjax3.noitacraft.spell.main_classes.Spell;
 import org.bnjax3.noitacraft.registry.Spells;
@@ -32,21 +33,23 @@ import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
 import java.util.UUID;
 
 @SuppressWarnings("SuspiciousNameCombination")
 public class MagicProjectile extends Projectile {
     public ProjectileSpell Spell;
-    private int bouncesLeft;
+    protected static final EntityDataAccessor<Integer> BOUNCES = SynchedEntityData.defineId(MagicProjectile.class, EntityDataSerializers.INT);
     private int lifetimeLeft;
     private float gravity;
     private float waterInertia;
     private float knockback;
     private SoundEvent soundEvent;
+    private final float aabbInflateFactor = 0.3f;
     @Nullable
     private List<UUID> piercingIgnore;
-    public SpellGroup spellGroup;
+    public @NotNull SpellGroup spellGroup;
 
     public MagicProjectile(EntityType<? extends MagicProjectile> entityType, Level world){
         super(entityType, world);
@@ -112,61 +115,90 @@ public class MagicProjectile extends Projectile {
                 // if both miss break the loop and proceed with the movement
                 moveWithDelta(pos, diff);
                 break;
-            } else if (entityHitResult == null || blockHitResult.getLocation().distanceTo(pos) < entityHitResult.getLocation().distanceTo(pos)) {
+            } else if (blockHitResult.getType() != HitResult.Type.MISS
+                && (entityHitResult == null || blockHitResult.getLocation().distanceTo(pos) < entityHitResult.getLocation().distanceTo(pos))) {
                 // block case
+                System.out.println("================== Block ============================");
+                System.out.println(Debug.dist(level()));
+                System.out.println("Bounce Nr " + this.entityData.get(BOUNCES));
+                Debug.print("Block dist : ", blockHitResult.getLocation().distanceTo(pos));
+                if (entityHitResult != null) {
+                    Debug.print("Entity dist : ", entityHitResult.getLocation().distanceTo(pos));
+                } else {
+                    System.out.println("EntityHR is null");
+                }
                 Vec3 hitLoc = blockHitResult.getLocation();
                 this.setPos(hitLoc);
                 // bounce processing
-                if (bouncesLeft < 1){
+                if (getBouncesLeft() < 1){
                     onHitBlock(blockHitResult);
                     break;
                 }
                 onBounceBlock(blockHitResult);
-                bouncePoint((blockHitResult).getDirection().getNormal());
-                diff = hitLoc.subtract(diff);
-                bouncesLeft--;
+                diff = nextTickPos.subtract(hitLoc);
+                diff = bounceDir(blockHitResult.getDirection().getNormal(), diff);
+                bounceAndPoint(blockHitResult.getDirection().getNormal());
+                setBouncesLeft(getBouncesLeft() - 1);
             } else {
                 // entity case
+                System.out.println("==================== Entity ======================");
+                System.out.println(Debug.dist(level()));
+                System.out.println("Bounce Nr " + this.entityData.get(BOUNCES));
+                //noinspection DataFlowIssue
                 Vec3 hitLoc = entityHitResult.getLocation();
                 this.setPos(hitLoc);
-                if (!Spell.bounceOnEntity(this, entityHitResult) || bouncesLeft < 1){
+                if (!Spell.bounceOnEntity(this, entityHitResult) || getBouncesLeft() < 1){
+                    System.out.println("HIT ENTITY");
                     this.onHitEntity(entityHitResult);
                     break;
                 }
+                Debug.print("HitLoc : ", hitLoc);
                 // bounce processing
                 onBounceEntity(entityHitResult);
                 // find closest face of collsion box
-                AABB box = entityHitResult.getEntity().getBoundingBox();
+                /*
+                AABB box = entityHitResult.getEntity().getBoundingBox().inflate(aabbInflateFactor);
                 double dx = Mather.minAbsDiff(hitLoc.x, box.minX, box.maxX);
                 double dy = Mather.minAbsDiff(hitLoc.y, box.minY, box.maxY);
                 double dz = Mather.minAbsDiff(hitLoc.z, box.minZ, box.maxZ);
+                Debug.print("Distances to box : ", dx, dy, dz);
+                Debug.print("Box coords : ", box.minX, box.maxX, box.minY, box.maxY, box.minZ, box.maxZ);
                 Vec3i dir;
                 if (dx < dy) {
                     dir = dx < dz ? new Vec3i(1,0,0) : new Vec3i(0,0,1);
                 } else {
                     dir = dy < dz ? new Vec3i(0,1,0) : new Vec3i(0,0,1);
                 }
-                bouncePoint(dir);
-                diff = hitLoc.subtract(diff);
-                bouncesLeft--;
+                diff = nextTickPos.subtract(hitLoc);
+                diff = bounceDir(dir, diff);
+                bounceAndPoint(dir);
+                */
+                // test de otro rebote
+                this.setDeltaMovement(this.getDeltaMovement().scale(-1));
+                this.setYRot(getYRot() + 180.0F);
+                this.yRotO += 180.0F;
+                setBouncesLeft(getBouncesLeft() - 1);
             }
             // creo que SIEMPRE que se quede sin movimiento para el tick y haya chocado es cero
             // creo que no hace falta y es RIGGERLICIOUS (por el if del doble miss)
+            /*
             if (diff.x == 0 && diff.y == 0 && diff.z == 0){
+                System.out.println("hola corri y no soy RIGGERLICIOUS");
                 break;
             }
+             */
         }
         // do gravity
+        dMov = getDeltaMovement();
         this.setDeltaMovement(dMov.x, dMov.y - (double)this.gravity, dMov.z);
 
         this.checkInsideBlocks();
         Spell.ExecuteOnProjectileTickUnshared(this);
         doTickFunctionalities();
         // REMOVE IF LIFETIME IS OVER
-        if (lifetimeLeft <= 0){
+        if (!level().isClientSide && lifetimeLeft <= 0){
             Player playerEntity = (Player) getOwner();
             Spell.ExecuteOnDespawn(playerEntity, level(), this);
-            System.out.println("oh me estan despawneando");
             this.discard();
             return;
         }
@@ -184,66 +216,43 @@ public class MagicProjectile extends Projectile {
         }
     }
 
+    /**
+     * Point in the direction perpendicular to the bounce
+     * by opposing the axis that collided
+     * */
+    public Vec3 bounceDir(Vec3i dir, Vec3 dMov){
+        // si no anda probablemente sea un problema de hitBlock.getDirection()
+        System.out.println(dir);
+        if (dir.get(Direction.Axis.X) != 0){
+            dMov = dMov.multiply(-1,1,1);
+        } else if (dir.get(Direction.Axis.Y) != 0){
+            dMov = dMov.multiply(1,-1,1);
+        } else if (dir.get(Direction.Axis.Z) != 0){
+            dMov = dMov.multiply(1,1,-1);
+        }
+        return dMov;
+    }
+    public Vec3 bounceDir(Vec3i dir){
+        return this.bounceDir(dir, getDeltaMovement());
+    }
+    public void bounceAndPoint(Vec3i dir){
+        this.setDeltaMovement(bounceDir(dir));
+        this.pointTowards(getDeltaMovement());
+    }
+
+    public void pointTowards(Vec3 vec3){
+        // point towards
+        float f = Mth.sqrt((float) vec3.horizontalDistanceSqr());
+        //noinspection SuspiciousNameCombination  your warningslop bores me
+        setYRot((float) (Mth.atan2(vec3.x, vec3.z) * Mth.RAD_TO_DEG));
+        setXRot((float) (Mth.atan2(vec3.y, f) * Mth.RAD_TO_DEG));
+        yRotO = getYRot();
+        xRotO = getXRot();
+    }
+
     @Override
-    public void onHitEntity(EntityHitResult hitEntity) {
-        Entity entity = hitEntity.getEntity();
-        Entity owner = this.getOwner();
-        DamageSource damagesource;
-        float damage;
-        float critChance;
-        Random random1 = new Random();
-        float crit = random1.nextFloat();
-
-        if (level().isClientSide){ return;}
-
-        if (spellGroup != null) {
-            damage = this.Spell.getDamage() + this.spellGroup.getSpellProperties().getDamageBonus();
-            critChance = (this.Spell.getCritChance() + this.spellGroup.getSpellProperties().getCritChanceBonus()) / 100;
-
-        } else {
-            damage = this.Spell.getDamage();
-            critChance = this.Spell.getCritChance() / 100;
-        }
-        if (crit <= critChance){
-            damage *= 5 * Math.max(1,critChance);
-
-        }
-
-        damagesource = this.Spell.getDamageSource(this, owner);
-        if (owner instanceof LivingEntity) {
-            ((LivingEntity)owner).setLastHurtMob(entity);
-        }
-
-        boolean isOwner = entity == owner && (!this.spellGroup.getSpellProperties().isFriendlyFire() && !this.Spell.isFriendlyFire());
-        boolean enderman = entity.getType() == EntityType.ENDERMAN;
-        int remainingFireTicks = entity.getRemainingFireTicks();
-        if (this.isOnFire() && !enderman) {
-            entity.setRemainingFireTicks(100);
-        }
-
-        if (!isOwner && entity.hurt(damagesource, damage)) {
-            entity.invulnerableTime = 0;
-            // eviscerate the enderman
-            // not just the endermen, but the enderwomen and the enderchildren too
-            if (enderman && getDeltaMovement().length() < 5) {
-                return;
-            }
-
-            if (entity instanceof LivingEntity livingentity) {
-                this.doKnockback(livingentity, damagesource);
-                this.doPostHurtEffects(livingentity);
-            }
-
-            this.playSound(this.getHitGroundSoundEvent(), 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
-            if (this.spellGroup.getSpellProperties().getPierces() <= 0) {
-                this.discard();
-            }
-        } else {
-            entity.setRemainingFireTicks(remainingFireTicks);
-            this.setDeltaMovement(this.getDeltaMovement().scale(-0.1D));
-            this.setYRot(getYRot() + 180.0F);
-            this.yRotO += 180.0F;
-        }
+    public void onHitEntity(@NotNull EntityHitResult hitEntity) {
+        this.damage(hitEntity);
         Spell.ExecuteOnHit( this, hitEntity);
         this.discard();
     }
@@ -256,39 +265,15 @@ public class MagicProjectile extends Projectile {
         }
         BlockState blockstate = level().getBlockState(hitBlock.getBlockPos());
         blockstate.onProjectileHit(level(), blockstate, hitBlock, this);
+        Spell.ExecuteOnHit( this, hitBlock);
         this.setSoundEvent(SoundEvents.ARROW_HIT); // despues se reemplaza
         this.discard();
     }
-    /**
-     * Point in the direction perpendicular to the bounce
-     * by opposing the axis that collided
-     * */
-    public void bouncePoint(Vec3i dir){
-        // si no anda probablemente sea un problema de hitBlock.getDirection()
-        Vec3 deltaMovement = getDeltaMovement();
-        if (dir.get(Direction.Axis.X) != 0){
-            setDeltaMovement(deltaMovement.x * -1, deltaMovement.y, deltaMovement.z);
-        } else if (dir.get(Direction.Axis.Y) != 0){
-            setDeltaMovement(deltaMovement.x, deltaMovement.y * -1, deltaMovement.z);
-        } else if (dir.get(Direction.Axis.Z) != 0){
-            setDeltaMovement(deltaMovement.x, deltaMovement.y, deltaMovement.z * -1);
-        }
-        else {
-            System.out.println("Guatafak esto no deberia pasar");
-        }
-        // point towards delta movement
-        float f = Mth.sqrt((float) deltaMovement.horizontalDistanceSqr());
-        //noinspection SuspiciousNameCombination  your warningslop bores me
-        setYRot((float) (Mth.atan2(deltaMovement.x, deltaMovement.z) * Mth.RAD_TO_DEG));
-        setXRot((float) (Mth.atan2(deltaMovement.y, f) * Mth.RAD_TO_DEG));
-        yRotO = getYRot();
-        xRotO = getXRot();
-    }
 
     public void onBounceEntity(EntityHitResult hitResult){
-
+        damage(hitResult);
     }
-    public  void onBounceBlock(BlockHitResult hitResult){
+    public void onBounceBlock(BlockHitResult hitResult){
 
     }
     /** YOU MUST ALWAYS ASSIGN THIS TO THE PROJECTILE BEFORE SPAWNING ITT!1!!!
@@ -297,7 +282,7 @@ public class MagicProjectile extends Projectile {
     public void setSpellGroup(SpellGroup spellGroup) {
         this.spellGroup = spellGroup;
         this.lifetimeLeft = Spell.getProjectileLifetime() + spellGroup.getSpellProperties().getLifetime();
-        this.bouncesLeft = Spell.getProjectileBounces() + spellGroup.getSpellProperties().getBounces();
+        setBouncesLeft(Spell.getProjectileBounces() + spellGroup.getSpellProperties().getBounces());
         this.gravity = Spell.getGravity();
         this.setKnockback(Spell.projectileProperties.getKnockback() + spellGroup.getSpellProperties().getKnockbackBonus());
 
@@ -307,13 +292,12 @@ public class MagicProjectile extends Projectile {
                 spell.ModifyProjectileOnCast(this);
             }
         }
-        System.out.println("Tick: " + this + " lifetime=" + lifetimeLeft);
     }
 
     @SuppressWarnings("Unused")
     protected void doKnockback(@NotNull LivingEntity entity, @NotNull DamageSource damageSource) {
         double d1 = Math.max(0.0, 1.0 - entity.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
-        Vec3 vec3 = this.getDeltaMovement().normalize().scale(knockback * 0.3f * d1);
+        Vec3 vec3 = this.getDeltaMovement().normalize().scale(knockback * 0.1f * d1);
         if (vec3.lengthSqr() > 0.0) {
             entity.push(vec3.x, vec3.y, vec3.z);
         }
@@ -341,18 +325,91 @@ public class MagicProjectile extends Projectile {
         this.setPos(pos.add(dMov));
     }
 
+    public void damage(@NotNull EntityHitResult hitResult){
+        if (level().isClientSide){ return;}
+        Entity entity = hitResult.getEntity();
+        Entity owner = this.getOwner();
+        DamageSource damagesource;
+        float damage;
+        float critChance;
+        boolean friendlyFire;
+        Random random1 = new Random();
+        float crit = random1.nextFloat();
+
+        // todo: A veces el spellgroup es null?
+        // puede ser un problema client side?
+        if (spellGroup != null) {
+            damage = this.Spell.getDamage() + this.spellGroup.getSpellProperties().getDamageBonus();
+            critChance = (this.Spell.getCritChance() + this.spellGroup.getSpellProperties().getCritChanceBonus()) / 100;
+            friendlyFire = this.spellGroup.getSpellProperties().isFriendlyFire() || this.Spell.isFriendlyFire();
+
+        } else {
+            damage = this.Spell.getDamage();
+            critChance = this.Spell.getCritChance() / 100;
+            friendlyFire = this.Spell.isFriendlyFire();
+        }
+        if (crit <= critChance){
+            damage *= 5 * Math.max(1,critChance);
+        }
+
+        // todo: hacer que varios tipos de daño se puedan aplicar a un mismo proyectil...
+        damagesource = this.Spell.getDamageSource(this, owner);
+        if (owner instanceof LivingEntity) {
+            ((LivingEntity)owner).setLastHurtMob(entity);
+        }
+        boolean enderman = entity.getType() == EntityType.ENDERMAN;
+        /*
+        int remainingFireTicks = entity.getRemainingFireTicks();
+        if (this.isOnFire() && !enderman) {
+            entity.setRemainingFireTicks(100);
+        }
+        */
+        if (!(entity == owner && !friendlyFire) && entity.hurt(damagesource, damage)) {
+            entity.invulnerableTime = 0;
+            // eviscerate the enderman
+            // not just the endermen, but the enderwomen and the enderchildren too
+            if (enderman && getDeltaMovement().length() < 5) {
+                return;
+            }
+
+            if (entity instanceof LivingEntity livingentity) {
+                this.doKnockback(livingentity, damagesource);
+                this.doPostHurtEffects(livingentity);
+            }
+            // todo: poruqe MIERDA CRASHEA PLAYSOUND???
+            // this.playSound(this.getHitGroundSoundEvent(), 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
+            // todo: implementar penetracion y piercing
+        } else {
+            this.setDeltaMovement(this.getDeltaMovement().scale(-1));
+            this.setYRot(getYRot() + 180.0F);
+            this.yRotO += 180.0F;
+        }
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.@NotNull Builder builder) {
+        builder.define(BOUNCES, 0);
+    }
+
     @Override
     public void addAdditionalSaveData(@NotNull CompoundTag compound) {
         // todo alta paja
         super.addAdditionalSaveData(compound);
         compound.putInt("lifetime", lifetimeLeft);
-        compound.putInt("bounces", bouncesLeft);
     }
 
     @Override
     protected void readAdditionalSaveData(@NotNull CompoundTag compound) {
         // todo un pajoooon
         super.readAdditionalSaveData(compound);
+    }
+
+    public int getBouncesLeft() {
+        return this.entityData.get(BOUNCES);
+    }
+
+    public void setBouncesLeft(int value) {
+        this.entityData.set(BOUNCES, value);
     }
 
     @Override
@@ -384,10 +441,6 @@ public class MagicProjectile extends Projectile {
         this.waterInertia = waterInertia;
     }
 
-    @Override
-    protected void defineSynchedData(SynchedEntityData.@NotNull Builder builder) {
-
-    }
 
     public void setSoundEvent(SoundEvent soundEvent) {
         this.soundEvent = soundEvent;
@@ -397,10 +450,28 @@ public class MagicProjectile extends Projectile {
         return this.soundEvent;
     }
 
+    // mojang and ALL employees with NO EXCEPTIONS
+    // will be BRUTALLY executed for implementing this like shit in ProjectileUtils
     @Nullable
     protected EntityHitResult findHitEntity(Vec3 startVec, Vec3 endVec) {
-        return ProjectileUtil.getEntityHitResult( // inconsistent ahh hard wrapping
-            this.level(), this, startVec, endVec, this.getBoundingBox().expandTowards(this.getDeltaMovement()).inflate(1.0F), this::canHitEntity);
+        double d0 = Double.MAX_VALUE;
+        Entity hitEntity = null;
+        Vec3 hitLoc = null;
+        AABB boundingBox = getBoundingBox().expandTowards(this.getDeltaMovement()).inflate(1.0F);
+
+        for (Entity entity : level().getEntities(this, boundingBox, this::canHitEntity)) {
+            AABB aabb = entity.getBoundingBox().inflate(aabbInflateFactor);
+            Optional<Vec3> optional = aabb.clip(startVec, endVec);
+            if (optional.isPresent()) {
+                double d1 = startVec.distanceToSqr(optional.get());
+                if (d1 < d0) {
+                    hitEntity = entity;
+                    d0 = d1;
+                    hitLoc = optional.get();
+                }
+            }
+        }
+        return hitEntity == null ? null : new EntityHitResult(hitEntity, hitLoc);
     }
 
     protected void doPostHurtEffects(LivingEntity target) {

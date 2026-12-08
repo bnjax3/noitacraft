@@ -22,14 +22,14 @@ public class LoadedTimerSpell extends TimerSpell {
     @Override
     public void ExecuteOnHit(MagicProjectile magicProjectile, HitResult rayTraceResult) {
         if (rayTraceResult instanceof BlockHitResult){
-            // fixed
-            magicProjectile.bouncePoint(((BlockHitResult) rayTraceResult).getDirection().getNormal());
+            // fixed ithink
+            magicProjectile.bounceAndPoint(((BlockHitResult) rayTraceResult).getDirection().getNormal());
             CastPayload(magicProjectile);
-            magicProjectile.remove(Entity.RemovalReason.KILLED);
+            magicProjectile.discard();
         }
         if (rayTraceResult instanceof EntityHitResult){
             CastPayload(magicProjectile);
-            magicProjectile.remove(Entity.RemovalReason.KILLED);
+            magicProjectile.discard();
         }
     }
 

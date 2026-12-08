@@ -3,6 +3,7 @@ package org.bnjax3.noitacraft.entityblock.entityblocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -49,7 +50,6 @@ public class WandAltarEntity extends BlockEntity {
 
             @Override
             public @NotNull ItemStack extractItem(int slot, int amount, boolean simulate) {
-                System.out.println("Extract Item");
                 if (slot == 0 && getStackInSlot(0).getItem() instanceof WandItem && !simulate) {
                     extractWand();
                 }
@@ -78,7 +78,9 @@ public class WandAltarEntity extends BlockEntity {
     }
 
     public void insertWand(ItemStack stack) {
-        fillSpellSlots(((WandItem) stack.getItem()).getSpellItems(stack));
+        if (itemStackHandler.getStackInSlot(36).isEmpty()){
+            fillSpellSlots(((WandItem) stack.getItem()).getSpellItems(stack));
+        }
     }
 
     public void extractWand() {
@@ -95,7 +97,6 @@ public class WandAltarEntity extends BlockEntity {
     }
 
     private void fillSpellSlots(SpellItem[] spellItems){
-        System.out.println(Arrays.toString(spellItems));
         for (int i = 0; i < spellItems.length;i++){
             if (spellItems[i] != null){
                 itemStackHandler.setStackInSlot(i + 1, new ItemStack(spellItems[i]));
