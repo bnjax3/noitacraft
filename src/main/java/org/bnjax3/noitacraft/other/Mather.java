@@ -1,5 +1,7 @@
 package org.bnjax3.noitacraft.other;
 
+import java.util.Random;
+
 public class Mather {
     // vanilla not having this is pissing me off
     // i am the original                                helper class used twice
@@ -9,6 +11,8 @@ public class Mather {
     public static final double RadToDeg = 180 / Math.PI;
     public static final float DegToRadF = (float) (Math.PI / 180);
     public static final float RadToDegF = (float) (180 / Math.PI);
+    public static final Random RANDOM = new Random();
+
 
     // bc the dumbass java math function decided not to work anymore
     // wtf same issue as before

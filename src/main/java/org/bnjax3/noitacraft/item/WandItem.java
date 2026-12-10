@@ -14,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
+import org.bnjax3.noitacraft.other.Mather;
 import org.bnjax3.noitacraft.other.Utils;
 import org.bnjax3.noitacraft.spell.main_classes.Spell;
 import org.bnjax3.noitacraft.wand.SpellGroup;
@@ -23,7 +24,6 @@ import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Random;
 
 public class WandItem extends Item {
 
@@ -109,10 +109,9 @@ public class WandItem extends Item {
         }
         // Shuffle
         if (this.wand.Shuffle){
-            Random random = new Random();
             for (int i = 0; i < spells.size(); i++){
                 // swap the place of i with some random index
-                int r = random.nextInt(spells.size());
+                int r = Mather.RANDOM.nextInt(spells.size());
                 Spell temp = spells.get(r);
                 spells.set(r, spells.get(i));
                 spells.set(i, temp);

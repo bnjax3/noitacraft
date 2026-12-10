@@ -1,12 +1,12 @@
 package org.bnjax3.noitacraft.spell.main_classes;
 
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import org.bnjax3.noitacraft.damageSources.DamageSources;
@@ -61,14 +61,26 @@ public abstract class ProjectileSpell extends Spell {
     public Vec3 applySpread(Vec3 dir, float spread){
         // dir vector is guaranteed to be unit i think
         float radSpread = (float) (Math.max(spread, 0) * Mather.DegToRad);
-        Random random = new Random();
         // la idea es pensar un circulo aleatorio donde radSpread es el radio que va a ser multiplicado por un numero de 0 a 1
         // y el angulo va a ir de 0 a 2pi
-        float r = random.nextFloat();
-        float a = (float) (random.nextFloat() * Math.PI * 2f);
-        Vec2 point = new Vec2((float) Math.cos(a) * r * radSpread, (float) Math.sin(a) * r * radSpread);
+        return coneSpread(dir, spread);
+    }
 
-        return gaussianSpread(dir, spread);
+    private Vec3 coneSpread(Vec3 dir, float spread){
+        float a = Mather.RANDOM.nextFloat() * Mth.TWO_PI;
+        // maldita trigonometria no entiendo ni mrd
+        // la idea es hacer un cono de diametro spread
+        float cosTheta = 1.0F - Mather.RANDOM.nextFloat() * (1.0F - Mth.cos(spread / 2f * Mth.DEG_TO_RAD));
+        float sinTheta = Mth.sqrt(1.0F - cosTheta * cosTheta);
+
+        // el ternario es por el caso muuuuy improbable de que sean paralelos los cross product y de 0
+        // y se cague encima el juego (hairy ball teorem strikes again?)
+        Vec3 right = dir.cross(Math.abs(dir.y) > 0.99f ? new Vec3(0, 0, 1) : new Vec3(0, 1, 0)).normalize();
+        Vec3 up = right.cross(dir).normalize();
+
+        return dir.scale(cosTheta)
+            .add(right.scale(sinTheta * Mth.cos(a)))
+            .add(up.scale(sinTheta * Mth.sin(a))).normalize();
     }
 
     private Vec3 gaussianSpread(Vec3 dir, float spread){

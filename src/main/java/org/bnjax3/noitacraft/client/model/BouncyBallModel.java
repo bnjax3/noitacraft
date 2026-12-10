@@ -9,10 +9,7 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.CubeListBuilder;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.resources.ResourceLocation;
 import org.bnjax3.noitacraft.Noitacraft;
 import org.bnjax3.noitacraft.entity.projectiles.BouncyBallProjectile;
@@ -30,16 +27,18 @@ public class BouncyBallModel<T extends BouncyBallProjectile> extends EntityModel
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
 
-        root.addOrReplaceChild("model", CubeListBuilder.create()
-            .texOffs(0, 0).addBox(0.0F, -1.0F, -1.0F, 2.0F, 2.0F, 2.0F)
-            .texOffs(0, 4).addBox(0.0F, 1.0F, -1.0F, 2.0F, 1.0F, 2.0F)
-            .texOffs(0, 7).addBox(0.0F, -2.0F, -1.0F, 2.0F, 1.0F, 2.0F)
+        PartDefinition model = root.addOrReplaceChild("model", CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, -4.0F, -1.0F, 2.0F, 4.0F, 2.0F, new CubeDeformation(0.0F))
+            .texOffs(0, 6).addBox(1.0F, -3.0F, -1.0F, 1.0F, 2.0F, 2.0F)
+            .texOffs(6, 6).addBox(-2.0F, -3.0F, -1.0F, 1.0F, 2.0F, 2.0F),
+            PartPose.offset(0.0F, 5, 0.0F));
 
-            .texOffs(8, 0).addBox(2.0F, -1.0F, -1.0F, 2.0F, 1.0F, 2.0F)
-            .texOffs(8, 3).addBox(0.0F, -1.0F, -3.0F, 2.0F, 1.0F, 2.0F)
-            .texOffs(8, 0).addBox(0.0F, -1.0F, 1.0F, 2.0F, 1.0F, 2.0F)
-            .texOffs(8, 9).addBox(-2.0F, -1.0F, -1.0F, 2.0F, 1.0F, 2.0F),
-            PartPose.offset(0.0F, 2.0F, 0.0F));
+        PartDefinition cube_r1 = model.addOrReplaceChild("cube_r1", CubeListBuilder.create()
+                .texOffs(0, 10).addBox(0.0F, -3.0F, -1.0F, 1.0F, 2.0F, 2.0F, new CubeDeformation(0.0F)),
+            PartPose.offsetAndRotation(0.0F, 0.0F, -1.0F, 0.0F, 1.5708F, 0.0F));
+
+        PartDefinition cube_r2 = model.addOrReplaceChild("cube_r2", CubeListBuilder.create()
+            .texOffs(8, 0).addBox(0.0F, -3.0F, -1.0F, 1.0F, 2.0F, 2.0F, new CubeDeformation(0.0F)),
+            PartPose.offsetAndRotation(0.0F, 0.0F, 2.0F, 0.0F, 1.5708F, 0.0F));
 
         return LayerDefinition.create(mesh, 16, 16);
     }

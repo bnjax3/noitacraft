@@ -23,7 +23,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.bnjax3.noitacraft.other.Debug;
 import org.bnjax3.noitacraft.other.Mather;
 import org.bnjax3.noitacraft.spell.main_classes.ProjectileSpell;
 import org.bnjax3.noitacraft.spell.main_classes.Spell;
@@ -34,7 +33,6 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Optional;
-import java.util.Random;
 import java.util.UUID;
 
 @SuppressWarnings("SuspiciousNameCombination")
@@ -210,7 +208,7 @@ public class MagicProjectile extends Projectile {
      * */
     public Vec3 bounceDir(Vec3i dir, Vec3 dMov){
         // si no anda probablemente sea un problema de hitBlock.getDirection()
-        System.out.println(dir);
+        // System.out.println(dir);
         if (dir.get(Direction.Axis.X) != 0){
             dMov = dMov.multiply(-1,1,1);
         } else if (dir.get(Direction.Axis.Y) != 0){
@@ -321,8 +319,7 @@ public class MagicProjectile extends Projectile {
         float damage;
         float critChance;
         boolean friendlyFire;
-        Random random1 = new Random();
-        float crit = random1.nextFloat();
+        float crit = Mather.RANDOM.nextFloat();
 
         // todo: A veces el spellgroup es null?
         // puede ser un problema client side?

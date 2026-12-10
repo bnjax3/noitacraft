@@ -36,7 +36,7 @@ public static final DeferredHolder<EntityType<?>, EntityType<SparkBoltProjectile
 
     public static final DeferredHolder<EntityType<?>, EntityType<SawbladeProjectile>> SAWBLADE_PROJECTILE =
         ENTITY_TYPES.register("sawblade", () -> EntityType.Builder.<SawbladeProjectile>of(SawbladeProjectile::new, MobCategory.MISC)
-            .sized(0.3f, 1f).build("sawblade"));
+            .sized(0.3f, 1.2f).build("sawblade"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<SpitterProjectile>> SPITTER_PROJECTILE =
         ENTITY_TYPES.register("spitter", () -> EntityType.Builder.<SpitterProjectile>of(SpitterProjectile::new, MobCategory.MISC)
