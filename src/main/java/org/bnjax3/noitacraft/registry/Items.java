@@ -58,12 +58,16 @@ public class Items {
     // -----------------------------------------  SPELLITEMS -----------------------------------------------------------
 
     public static final DeferredItem<SpellItem> SPARK_BOLT_ITEM = registerSpellItem(Spells.SPARK_BOLT);
+    public static final DeferredItem<SpellItem> SPARK_BOLT_TRIGGER_ITEM = registerSpellItem(Spells.SPARK_BOLT_TRIGGER);
+    public static final DeferredItem<SpellItem> SPARK_BOLT_TIMER_ITEM = registerSpellItem(Spells.SPARK_BOLT_TIMER);
     public static final DeferredItem<SpellItem> BOUNCING_BURST_ITEM = registerSpellItem(Spells.BOUNCING_BURST);
     public static final DeferredItem<SpellItem> CHAINSAW_ITEM = registerSpellItem(Spells.CHAINSAW);
     public static final DeferredItem<SpellItem> DISC_ITEM = registerSpellItem(Spells.DISC);
     public static final DeferredItem<SpellItem> SAWBLADE_ITEM = registerSpellItem(Spells.SAWBLADE);
     public static final DeferredItem<SpellItem> SPITTER_BOLT_ITEM = registerSpellItem(Spells.SPITTER_BOLT);
+    public static final DeferredItem<SpellItem> SPITTER_BOLT_TIMER_ITEM = registerSpellItem(Spells.SPITTER_BOLT_TIMER);
     public static final DeferredItem<SpellItem> BUBBLE_ITEM = registerSpellItem(Spells.BUBBLE);
+    public static final DeferredItem<SpellItem> BUBBLE_TRIGGER_ITEM = registerSpellItem(Spells.BUBBLE_TRIGGER);
     public static final DeferredItem<SpellItem> HOLLOW_EGG_ITEM = registerSpellItem(Spells.HOLLOW_EGG);
 
     public static final DeferredItem<SpellItem> DOUBLE_CAST_ITEM = registerSpellItem(Spells.DOUBLE_CAST);
@@ -79,8 +83,7 @@ public class Items {
     public static final DeferredItem<SpellItem> LIGHT_ITEM = registerSpellItem(Spells.LIGHT);
     public static final DeferredItem<SpellItem> MORE_LIGHT_ITEM = registerSpellItem(Spells.MORE_LIGHT);
 
-    public static final DeferredItem<SpellItem> SPARK_BOLT_TRIGGER_ITEM = registerSpellItem(Spells.SPARK_BOLT_TRIGGER);
-    public static final DeferredItem<SpellItem> SPARK_BOLT_TIMER_ITEM = registerSpellItem(Spells.SPARK_BOLT_TIMER);
+
 
     public static final DeferredItem<SpellItem> BOUNCES_PLUS_ITEM = registerSpellItem(Spells.BOUNCES_PLUS);
     public static final DeferredItem<SpellItem> RECHARGE_MINUS_ITEM = registerSpellItem(Spells.RECHARGE_MINUS);

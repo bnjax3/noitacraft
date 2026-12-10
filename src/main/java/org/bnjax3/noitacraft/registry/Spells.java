@@ -23,6 +23,8 @@ public class Spells {
             .setGravity(0.025f)
             .setLifetime(20).setKnockback(1)
     ).setDistPlayerFactor(0.15f).setCastDelay(0.05f).setSpread(-1);
+    public static final Spell SPARK_BOLT_TRIGGER = new TriggerSpell(SPARK_BOLT).setManaDrain(10);
+    public static final Spell SPARK_BOLT_TIMER = new TimerSpell(SPARK_BOLT, 10).setManaDrain(10); // ahora si
 
     // porque sino /summon a cualquier proyectil crashea a la re bosta
     public static final ProjectileSpell DEFAULT_SPELL = new SparkBolt("default_spell",5, Entities.SPARK_BOLT_PROJECTILE, new ProjectileProperties(3));
@@ -46,10 +48,12 @@ public class Spells {
     public static final ProjectileSpell BUBBLE = (ProjectileSpell) new Bubble("bubble",5, Entities.BUBBLE_PROJECTILE,
             new ProjectileProperties().setSpeed(0.5f).setGravity(0).setBounces(20).setLifetime(200/6).setDamage(1)
     ).setSpread(23).setCastDelay(-0.08f);
+    public static final TriggerSpell BUBBLE_TRIGGER = (TriggerSpell) new TriggerSpell(BUBBLE).setManaDrain(16);
 
     public static final ProjectileSpell SPITTER_BOLT = (ProjectileSpell) new Spitter("spitter_bolt",5, Entities.SPITTER_PROJECTILE,
             new ProjectileProperties().setLifetime(54/6).setSpeed(1.2f).setBounces(10).setGravity(0.01f).setDamage(1.5f))
             .setCastDelay(-0.02f).setSpread(6);
+    public static final TimerSpell SPITTER_BOLT_TIMER = (TimerSpell) new TimerSpell(SPITTER_BOLT, 14).setManaDrain(16);
 
     public static final TriggerSpell HOLLOW_EGG = (TriggerSpell) new HollowEgg("hollow_egg", Entities.EGG_PROJECTILE,
             new ProjectileProperties().setSpeed(0.75f).setGravity(0.3f).setDamage(1)
@@ -67,9 +71,6 @@ public class Spells {
 
     public static final Light LIGHT = new Light("light",10,1);
     public static final Light MORE_LIGHT = new Light("more_light",15,2);
-
-    public static final Spell SPARK_BOLT_TRIGGER = new TriggerSpell(SPARK_BOLT).setManaDrain(10);
-    public static final Spell SPARK_BOLT_TIMER = new TimerSpell(SPARK_BOLT, 10).setManaDrain(10); // ahora si
 
     public static final ModifierSpell BOUNCES_PLUS = new ModifierSpell("bounces_plus", new SpellProperties().setBounces(5));
     public static final ModifierSpell RECHARGE_MINUS = new ModifierSpell("recharge_minus",new SpellProperties().setRechargeTime(-0.33f).setCastDelay(-0.17f).setManaDrain(12));

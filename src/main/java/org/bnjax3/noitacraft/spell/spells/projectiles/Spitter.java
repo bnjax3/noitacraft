@@ -2,6 +2,7 @@ package org.bnjax3.noitacraft.spell.spells.projectiles;
 
 
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -16,7 +17,13 @@ public class Spitter extends ProjectileSpell {
     }
 
     @Override
-    public void Shoot(SpellGroup spellGroup, Entity owner, Level world, Vec3 position, Vec3 DirVector) {
+    public void Shoot(SpellGroup spellGroup, Entity owner, Level world, Vec3 position, Vec3 DirVector){
+        SpitterProjectile projectile = new SpitterProjectile((EntityType<SpitterProjectile>) projectileRegistryObject.get(), position, world, this);
+        projectile.setSpellGroup(spellGroup);
+        projectile.setOwner(owner);
 
+        Vec3 spreadedRot = applySpread(DirVector, spellGroup.getSpellProperties().getSpread() + this.getSpread());
+        projectile.shoot(spreadedRot.x, spreadedRot.y, spreadedRot.z, this.getSpeed() * spellGroup.getSpellProperties().getSpeedMult(), 0);
+        world.addFreshEntity(projectile);
     }
 }

@@ -96,10 +96,10 @@ public class WandAltarMenu extends AbstractContainerMenu {
         if (i < 36) {
             // Player inventory -> altar
             if (stack.getItem() instanceof WandItem) {
-                altar.insertWand(stack);
                 if (!moveItemStackTo(stack, 36, 37, false)) {
                     return ItemStack.EMPTY;
                 }
+                altar.insertWand(stack);
             } else if (stack.getItem() instanceof SpellItem) {
                 if (!moveItemStackTo(stack, 37, 64, false)) {
                     return ItemStack.EMPTY;

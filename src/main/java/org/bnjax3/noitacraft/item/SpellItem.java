@@ -30,10 +30,10 @@ public class SpellItem extends Item {
             if (spell.getUses() != -1){
                 tooltipComponents.add(Utils.FormatTooltipData("tooltip.noitacraft.uses", "no quiero implementar esto" + "/" + this.spell.getUses()));
             }
-            if (spell.getCastDelay() > 0){
+            if (spell.getCastDelay() != 0){
                 tooltipComponents.add(Utils.FormatTooltipData("tooltip.noitacraft.spellCastDelay", this.spell.getCastDelay(), "s"));
             }
-            if (spell.getRechargeTime() > 0){
+            if (spell.getRechargeTime() != 0){
                 tooltipComponents.add(Utils.FormatTooltipData("tooltip.noitacraft.spellRechargeTime", this.spell.getRechargeTime(), "s"));
             }
             if (spell.getSpread() != 0){

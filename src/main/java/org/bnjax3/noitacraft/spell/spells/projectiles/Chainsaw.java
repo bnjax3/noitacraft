@@ -6,6 +6,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.registries.DeferredHolder;
+import org.bnjax3.noitacraft.entity.projectiles.ChainsawProjectile;
 import org.bnjax3.noitacraft.spell.main_classes.ProjectileProperties;
 import org.bnjax3.noitacraft.spell.main_classes.ProjectileSpell;
 import org.bnjax3.noitacraft.spell.projectile.MagicProjectile;
@@ -18,7 +19,13 @@ public class Chainsaw extends ProjectileSpell {
 
     @Override
     public void Shoot(SpellGroup spellGroup, Entity owner, Level world, Vec3 position, Vec3 DirVector) {
+        ChainsawProjectile projectile = new ChainsawProjectile((EntityType<ChainsawProjectile>) projectileRegistryObject.get(), position, world, this);
+        projectile.setSpellGroup(spellGroup);
+        projectile.setOwner(owner);
 
+        Vec3 spreadedRot = applySpread(DirVector, spellGroup.getSpellProperties().getSpread() + this.getSpread());
+        projectile.shoot(spreadedRot.x, spreadedRot.y, spreadedRot.z, this.getSpeed() * spellGroup.getSpellProperties().getSpeedMult(), 0);
+        world.addFreshEntity(projectile);
     }
 
     @Override

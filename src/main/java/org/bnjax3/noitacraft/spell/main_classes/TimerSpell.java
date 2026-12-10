@@ -21,5 +21,4 @@ public class TimerSpell extends PayloadSpell {
     public TimerSpell(ProjectileSpell spell, int timerLifetime){
         this(spell.name + "_timer", spell.projectileRegistryObject, spell.projectileProperties, timerLifetime);
     }
-
 }

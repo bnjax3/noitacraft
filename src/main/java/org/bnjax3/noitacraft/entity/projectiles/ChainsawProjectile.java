@@ -15,7 +15,6 @@ public class ChainsawProjectile extends MagicProjectile {
     public ChainsawProjectile(EntityType<ChainsawProjectile> entityType, Level world, ProjectileSpell spell) {
         this(entityType, world);
         Spell = spell;
-        // para que no se use el metodo de la super que es una cagada
     }
 
     public ChainsawProjectile(EntityType<ChainsawProjectile> entityType, double x, double y, double z, Level world, ProjectileSpell spell) {
@@ -30,5 +29,11 @@ public class ChainsawProjectile extends MagicProjectile {
     public ChainsawProjectile(EntityType<ChainsawProjectile> entityType, LivingEntity shooter, Level world, ProjectileSpell spell) {
         this(entityType,shooter.getX(), shooter.getEyeY() - (double)0.1F, shooter.getZ(), world, spell);
         this.setOwner(shooter);
+    }
+
+    @Override
+    public void tick() {
+        // todo particulas
+        super.tick();
     }
 }

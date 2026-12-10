@@ -28,13 +28,17 @@ public class DiscProjectileRenderer<T extends DiscProjectile> extends EntityRend
     }
 
     @Override
-    public void render(T projectile, float yaw, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+    public void render(T projectile, float yaw, float partialTick, PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight) {
         poseStack.pushPose();
-        poseStack.mulPose(Axis.YP.rotationDegrees(Mth.lerp(partialTick, projectile.yRotO, projectile.getYRot())));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(partialTick, projectile.xRotO, projectile.getXRot())));
+        if (projectile.getDeltaMovement().horizontalDistanceSqr() > 1.0E-4) {
+            poseStack.mulPose(Axis.YP.rotationDegrees(Mth.lerp(partialTick, projectile.yRotO, projectile.getYRot())));
+        }
+        poseStack.mulPose(Axis.ZP.rotationDegrees(0)); // Mth.lerp(partialTick, projectile.xRotO, projectile.getXRot())
         float rotation = (projectile.tickCount + partialTick) * ROT_CHANGE;
+
+        poseStack.translate(0.0F, 5.0F / 16.0F, 0.0F);
         poseStack.mulPose(Axis.XP.rotationDegrees(rotation));
-        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+        poseStack.translate(0.0F, -5.0F / 16.0F, 0.0F);
 
         VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityCutout(TEXTURE));
         model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY);

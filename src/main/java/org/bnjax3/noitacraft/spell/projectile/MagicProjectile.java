@@ -117,16 +117,6 @@ public class MagicProjectile extends Projectile {
                 break;
             } else if (blockHitResult.getType() != HitResult.Type.MISS
                 && (entityHitResult == null || blockHitResult.getLocation().distanceTo(pos) < entityHitResult.getLocation().distanceTo(pos))) {
-                // block case
-                System.out.println("================== Block ============================");
-                System.out.println(Debug.dist(level()));
-                System.out.println("Bounce Nr " + this.entityData.get(BOUNCES));
-                Debug.print("Block dist : ", blockHitResult.getLocation().distanceTo(pos));
-                if (entityHitResult != null) {
-                    Debug.print("Entity dist : ", entityHitResult.getLocation().distanceTo(pos));
-                } else {
-                    System.out.println("EntityHR is null");
-                }
                 Vec3 hitLoc = blockHitResult.getLocation();
                 this.setPos(hitLoc);
                 // bounce processing
@@ -141,21 +131,18 @@ public class MagicProjectile extends Projectile {
                 setBouncesLeft(getBouncesLeft() - 1);
             } else {
                 // entity case
-                System.out.println("==================== Entity ======================");
-                System.out.println(Debug.dist(level()));
-                System.out.println("Bounce Nr " + this.entityData.get(BOUNCES));
                 //noinspection DataFlowIssue
                 Vec3 hitLoc = entityHitResult.getLocation();
                 this.setPos(hitLoc);
                 if (!Spell.bounceOnEntity(this, entityHitResult) || getBouncesLeft() < 1){
-                    System.out.println("HIT ENTITY");
                     this.onHitEntity(entityHitResult);
                     break;
                 }
-                Debug.print("HitLoc : ", hitLoc);
                 // bounce processing
                 onBounceEntity(entityHitResult);
                 // find closest face of collsion box
+                // I think the reversing delta movement approach is actually better
+                // but this part was so damn complicated to debug and fix that i dont really want to remove it
                 /*
                 AABB box = entityHitResult.getEntity().getBoundingBox().inflate(aabbInflateFactor);
                 double dx = Mather.minAbsDiff(hitLoc.x, box.minX, box.maxX);
@@ -173,8 +160,9 @@ public class MagicProjectile extends Projectile {
                 diff = bounceDir(dir, diff);
                 bounceAndPoint(dir);
                 */
-                // test de otro rebote
                 this.setDeltaMovement(this.getDeltaMovement().scale(-1));
+                // so that the projectile doesnt get stuck inside the entity and collides multiple times
+                this.setPos(hitLoc.add(this.getDeltaMovement().normalize().scale(0.1f)));
                 this.setYRot(getYRot() + 180.0F);
                 this.yRotO += 180.0F;
                 setBouncesLeft(getBouncesLeft() - 1);

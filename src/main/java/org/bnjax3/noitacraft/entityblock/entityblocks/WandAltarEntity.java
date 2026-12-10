@@ -78,7 +78,7 @@ public class WandAltarEntity extends BlockEntity {
     }
 
     public void insertWand(ItemStack stack) {
-        if (itemStackHandler.getStackInSlot(36).isEmpty()){
+        if (itemStackHandler.getStackInSlot(0).isEmpty()){
             fillSpellSlots(((WandItem) stack.getItem()).getSpellItems(stack));
         }
     }

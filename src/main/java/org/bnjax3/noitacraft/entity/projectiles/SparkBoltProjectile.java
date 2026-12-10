@@ -33,9 +33,6 @@ public class SparkBoltProjectile extends MagicProjectile {
         this.setOwner(shooter);
     }
 
-
-
-
     @Override
     public void tick() {
         // add some particles later
