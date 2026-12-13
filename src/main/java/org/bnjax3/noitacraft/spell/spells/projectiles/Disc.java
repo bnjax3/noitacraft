@@ -23,6 +23,7 @@ public class Disc extends ProjectileSpell {
     @Override
     public void Shoot(SpellGroup spellGroup, Entity owner, Level world, Vec3 position, Vec3 DirVector){
         DiscProjectile projectile = new DiscProjectile((EntityType<DiscProjectile>) projectileRegistryObject.get(), position, world, this);
+        projectile.setWaterInertia(0.85f);
         projectile.setSpellGroup(spellGroup);
         projectile.setOwner(owner);
 

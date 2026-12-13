@@ -21,13 +21,23 @@ public class SpellGroup {
         }
     }
 
-    public void Cast(Entity entity, Level world, Vec3 position, Vec3 viewVector){
+    public void Cast(Entity entity, Level world, Vec3 position, Vec3 viewVector, boolean castByHand){
         for (Spell spell : Spells){
             spell.Modify(this);
         }
         for (Spell spell : Spells){
-            spell.Cast(this, entity, world, position, viewVector);
+            if (spell instanceof ProjectileSpell && castByHand) {
+                spell.Cast(this, entity, world,
+                    // i think viewvector is always unit so it works this way
+                    position.add(viewVector.scale(((ProjectileSpell) spell).getDistPlayerFactor())), viewVector);
+            } else {
+                spell.Cast(this, entity, world, position, viewVector);
+            }
         }
+    }
+
+    public void Cast(Entity entity, Level world, Vec3 position, Vec3 viewVector){
+        this.Cast(entity, world, position, viewVector, false);
     }
 
     public int AmountOfSpells(){

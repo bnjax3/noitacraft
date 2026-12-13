@@ -1,6 +1,5 @@
 package org.bnjax3.noitacraft.spell.main_classes;
 
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -34,13 +33,13 @@ public class LoadedTimerSpell extends TimerSpell {
     }
 
     @Override
-    public void ExecuteOnProjectileTickUnshared(MagicProjectile projectile) {
+    public void OnProjectileTickUnshared(MagicProjectile projectile) {
         if (timer == 0){
             CastPayload(projectile);
         } else {
             timer--;
         }
-        super.ExecuteOnProjectileTickUnshared(projectile);
+        super.OnProjectileTickUnshared(projectile);
     }
 
     @Override

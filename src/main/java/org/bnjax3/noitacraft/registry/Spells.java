@@ -42,8 +42,8 @@ public class Spells {
                     .setSpeed(0.9f).setGravity(0.025f).setLifetime(20)).setCastDelay(0.17f).setSpread(2).setRecoil(0.2f);
 
     public static final ProjectileSpell SAWBLADE = (ProjectileSpell) new Sawblade("sawblade",40, Entities.SAWBLADE_PROJECTILE,
-            new ProjectileProperties().setGravity(0).setLifetime(40).setSpeed(0.5f).setFriendlyFire(true).setBounces(2)
-                    .setDamage(62.5f/5)).setCastDelay(0.33f).setSpread(4).setRecoil(0.2f);
+            new ProjectileProperties().setGravity(0.007f).setLifetime(100).setSpeed(1f).setFriendlyFire(true).setBounces(2)
+                    .setDamage(6.5f)).setCastDelay(0.33f).setSpread(4).setRecoil(0.2f);
 
     public static final ProjectileSpell BUBBLE = (ProjectileSpell) new Bubble("bubble",5, Entities.BUBBLE_PROJECTILE,
             new ProjectileProperties().setSpeed(0.5f).setGravity(0).setBounces(20).setLifetime(200/6).setDamage(1)
@@ -72,7 +72,7 @@ public class Spells {
     public static final Light LIGHT = new Light("light",10,1);
     public static final Light MORE_LIGHT = new Light("more_light",15,2);
 
-    public static final ModifierSpell BOUNCES_PLUS = new ModifierSpell("bounces_plus", new SpellProperties().setBounces(5));
+    public static final ModifierSpell BOUNCES_PLUS = new ModifierSpell("bounces_plus", new SpellProperties().setBounces(10));
     public static final ModifierSpell RECHARGE_MINUS = new ModifierSpell("recharge_minus",new SpellProperties().setRechargeTime(-0.33f).setCastDelay(-0.17f).setManaDrain(12));
     public static final ModifierSpell SPEED_PLUS = new ModifierSpell("speed_plus", new SpellProperties().setSpeedMult(2.5f).setManaDrain(3));
     public static final ModifierSpell HEAVY_SPREAD = new ModifierSpell("heavy_spread", new SpellProperties().setManaDrain(2).setCastDelay(-0.12f).setRechargeTime(-0.25f).setSpread(720));

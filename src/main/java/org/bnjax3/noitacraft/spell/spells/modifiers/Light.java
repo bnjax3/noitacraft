@@ -12,7 +12,7 @@ public class Light extends ModifierSpell {
     }
 
     @Override
-    public void ExecuteOnProjectileTick(MagicProjectile projectile) {
+    public void OnProjectileTick(MagicProjectile projectile) {
         /*
         World world = projectile.getCommandSenderWorld();
         if (!world.isClientSide){

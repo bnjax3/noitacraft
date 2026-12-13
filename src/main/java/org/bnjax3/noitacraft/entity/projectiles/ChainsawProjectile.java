@@ -1,6 +1,5 @@
 package org.bnjax3.noitacraft.entity.projectiles;
 
-
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -27,7 +26,7 @@ public class ChainsawProjectile extends MagicProjectile {
     }
 
     public ChainsawProjectile(EntityType<ChainsawProjectile> entityType, LivingEntity shooter, Level world, ProjectileSpell spell) {
-        this(entityType,shooter.getX(), shooter.getEyeY() - (double)0.1F, shooter.getZ(), world, spell);
+        this(entityType,shooter.getX(), shooter.getBbHeight() / 2f, shooter.getZ(), world, spell);
         this.setOwner(shooter);
     }
 

@@ -13,7 +13,7 @@ public class HeavyShot extends ModifierSpell {
 
 
     @Override
-    public void ExecuteOnProjectileTick(MagicProjectile projectile) {
+    public void OnProjectileTick(MagicProjectile projectile) {
         Vec3 vector3d = projectile.getDeltaMovement();
         double d3 = vector3d.x;
         double d4 = vector3d.y;

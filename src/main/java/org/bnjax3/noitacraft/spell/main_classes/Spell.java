@@ -50,8 +50,11 @@ public class Spell {
     public void ExecuteAfterCast(SpellGroup spellGroup, Entity entity, Level world, Vec3 position, Vec3 rotation){
 
     }
-    public void ExecuteOnProjectileTick(MagicProjectile projectile){
-        // function is executed by every projectile in the spell group every tick
+    /**
+     * this function is executed by every projectile in the spell group every tick
+     */
+    public void OnProjectileTick(MagicProjectile projectile){
+
     }
 
     public void ExecuteOnDeath(Player owner, Level level, MagicProjectile magicProjectile) {

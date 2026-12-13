@@ -21,6 +21,7 @@ public class Sawblade extends ProjectileSpell {
     @Override
     public void Shoot(SpellGroup spellGroup, Entity owner, Level world, Vec3 position, Vec3 DirVector) {
         SawbladeProjectile projectile = new SawbladeProjectile((EntityType<SawbladeProjectile>) projectileRegistryObject.get(), position, world, this);
+        projectile.setWaterInertia(0.9f);
         projectile.setSpellGroup(spellGroup);
         projectile.setOwner(owner);
 
@@ -32,5 +33,16 @@ public class Sawblade extends ProjectileSpell {
     @Override
     public boolean bounceOnEntity(MagicProjectile projectile, HitResult hitResult) {
         return false;
+    }
+
+    @Override
+    public void OnProjectileTickUnshared(MagicProjectile projectile) {
+        Vec3 iMov = ((SawbladeProjectile) projectile).getInitialMovement();
+        // hopefully shaving off the sqr makes it not lag
+        // not that it lags but im scared regardless
+        if (projectile.getDeltaMovement().lengthSqr() < iMov.lengthSqr() * 2 && projectile.getTicksAlive() > 15) {
+            projectile.setDeltaMovement(projectile.getDeltaMovement().add(iMov.scale(-0.05f)));
+        }
+        super.OnProjectileTickUnshared(projectile);
     }
 }

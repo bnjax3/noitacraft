@@ -66,9 +66,6 @@ public class SpellItem extends Item {
                 if (spell.getSpeedMult() != 1){
                     tooltipComponents.add(Utils.FormatTooltipData("tooltip.noitacraft.speedMult", spell.getSpeedMult()));
                 }
-                if (spell.getLifetime() != 0){
-                    tooltipComponents.add(Utils.FormatTooltipData("tooltip.noitacraft.lifetimeAdd", spell.getLifetime()));
-                }
             }
         } else {
             tooltipComponents.add(Component.translatable("tooltip.noitacraft.shiftForDetail"));

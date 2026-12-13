@@ -44,7 +44,7 @@ public class MagicProjectile extends Projectile {
     private float waterInertia;
     private float knockback;
     private SoundEvent soundEvent;
-    private final float aabbInflateFactor = 0.3f;
+    public final float aabbInflateFactor = 0.3f;
     @Nullable
     private List<UUID> piercingIgnore;
     public @NotNull SpellGroup spellGroup;
@@ -74,11 +74,16 @@ public class MagicProjectile extends Projectile {
         this.setOwner(shooter);
     }
 
+
+    // TODO BIEN SERIO PQ SINO ME OLVIDO  ya es hora de ponernos muy serios
+    // 1- COLISIONES CON ENTIDADES NO FUNCIONAN CON PROYECTILES LENTOS O TRIGGERS POR ALGUNA RAZON (SE ME OCURE DMOV Y CLIP COMO CAUSANTE) -- cfeo que soluvcionado
+    // 2- COLISIONES CON EL OWNER (PROJECTILE CHEQUEA LEFTOWNER, NO SE COMO SACARLO)
+    // 3- Movimiento del jugador se suma al movimiento del proyectil
     @Override
     public void tick() {
         super.tick();
         Vec3 dMov = this.getDeltaMovement();
-        // FROM ABSTRACTARROW ============================
+        // ====================== FROM ABSTRACTARROW ============================
         if (this.xRotO == 0.0F && this.yRotO == 0.0F) {
             double d0 = dMov.horizontalDistance();
             this.setYRot((float)(Mth.atan2(dMov.x, dMov.z) * Mather.RadToDeg));
@@ -138,26 +143,6 @@ public class MagicProjectile extends Projectile {
                 }
                 // bounce processing
                 onBounceEntity(entityHitResult);
-                // find closest face of collsion box
-                // I think the reversing delta movement approach is actually better
-                // but this part was so damn complicated to debug and fix that i dont really want to remove it
-                /*
-                AABB box = entityHitResult.getEntity().getBoundingBox().inflate(aabbInflateFactor);
-                double dx = Mather.minAbsDiff(hitLoc.x, box.minX, box.maxX);
-                double dy = Mather.minAbsDiff(hitLoc.y, box.minY, box.maxY);
-                double dz = Mather.minAbsDiff(hitLoc.z, box.minZ, box.maxZ);
-                Debug.print("Distances to box : ", dx, dy, dz);
-                Debug.print("Box coords : ", box.minX, box.maxX, box.minY, box.maxY, box.minZ, box.maxZ);
-                Vec3i dir;
-                if (dx < dy) {
-                    dir = dx < dz ? new Vec3i(1,0,0) : new Vec3i(0,0,1);
-                } else {
-                    dir = dy < dz ? new Vec3i(0,1,0) : new Vec3i(0,0,1);
-                }
-                diff = nextTickPos.subtract(hitLoc);
-                diff = bounceDir(dir, diff);
-                bounceAndPoint(dir);
-                */
                 this.setDeltaMovement(this.getDeltaMovement().scale(-1));
                 // so that the projectile doesnt get stuck inside the entity and collides multiple times
                 this.setPos(hitLoc.add(this.getDeltaMovement().normalize().scale(0.1f)));
@@ -179,7 +164,7 @@ public class MagicProjectile extends Projectile {
         this.setDeltaMovement(dMov.x, dMov.y - (double)this.gravity, dMov.z);
 
         this.checkInsideBlocks();
-        Spell.ExecuteOnProjectileTickUnshared(this);
+        Spell.OnProjectileTickUnshared(this);
         doTickFunctionalities();
         // REMOVE IF LIFETIME IS OVER
         if (!level().isClientSide && lifetimeLeft <= 0){
@@ -196,7 +181,7 @@ public class MagicProjectile extends Projectile {
             for (Spell spell : spellGroup.Spells) {
                 // System.out.println(spell);
                 if (spell != null) {
-                    spell.ExecuteOnProjectileTick(this);
+                    spell.OnProjectileTick(this);
                 }
             }
         }
@@ -207,8 +192,6 @@ public class MagicProjectile extends Projectile {
      * by opposing the axis that collided
      * */
     public Vec3 bounceDir(Vec3i dir, Vec3 dMov){
-        // si no anda probablemente sea un problema de hitBlock.getDirection()
-        // System.out.println(dir);
         if (dir.get(Direction.Axis.X) != 0){
             dMov = dMov.multiply(-1,1,1);
         } else if (dir.get(Direction.Axis.Y) != 0){
@@ -323,16 +306,10 @@ public class MagicProjectile extends Projectile {
 
         // todo: A veces el spellgroup es null?
         // puede ser un problema client side?
-        if (spellGroup != null) {
-            damage = this.Spell.getDamage() + this.spellGroup.getSpellProperties().getDamageBonus();
-            critChance = (this.Spell.getCritChance() + this.spellGroup.getSpellProperties().getCritChanceBonus()) / 100;
-            friendlyFire = this.spellGroup.getSpellProperties().isFriendlyFire() || this.Spell.isFriendlyFire();
+        damage = this.Spell.getDamage() + this.spellGroup.getSpellProperties().getDamageBonus();
+        critChance = (this.Spell.getCritChance() + this.spellGroup.getSpellProperties().getCritChanceBonus()) / 100;
+        friendlyFire = this.spellGroup.getSpellProperties().isFriendlyFire() || this.Spell.isFriendlyFire();
 
-        } else {
-            damage = this.Spell.getDamage();
-            critChance = this.Spell.getCritChance() / 100;
-            friendlyFire = this.Spell.isFriendlyFire();
-        }
         if (crit <= critChance){
             damage *= 5 * Math.max(1,critChance);
         }
@@ -369,6 +346,12 @@ public class MagicProjectile extends Projectile {
             this.setYRot(getYRot() + 180.0F);
             this.yRotO += 180.0F;
         }
+    }
+
+    @Override
+    public void shoot(double x, double y, double z, float velocity, float inaccuracy) {
+
+        super.shoot(x, y, z, velocity,0);
     }
 
     @Override
@@ -442,11 +425,13 @@ public class MagicProjectile extends Projectile {
         double d0 = Double.MAX_VALUE;
         Entity hitEntity = null;
         Vec3 hitLoc = null;
-        AABB boundingBox = getBoundingBox().expandTowards(this.getDeltaMovement()).inflate(1.0F);
-
+        AABB boundingBox = getBoundingBox().expandTowards(endVec.subtract(startVec)).inflate(1.0F);
         for (Entity entity : level().getEntities(this, boundingBox, this::canHitEntity)) {
             AABB aabb = entity.getBoundingBox().inflate(aabbInflateFactor);
             Optional<Vec3> optional = aabb.clip(startVec, endVec);
+            if (aabb.intersects(this.getBoundingBox())) {
+                return new EntityHitResult(entity, startVec);
+            }
             if (optional.isPresent()) {
                 double d1 = startVec.distanceToSqr(optional.get());
                 if (d1 < d0) {
@@ -458,6 +443,16 @@ public class MagicProjectile extends Projectile {
         }
         return hitEntity == null ? null : new EntityHitResult(hitEntity, hitLoc);
     }
+    /*
+    protected boolean canHitEntity(Entity target) {
+        if (!target.canBeHitByProjectile()) {
+            return false;
+        } else {
+            Entity owner = this.getOwner();
+            return owner == null || !owner.isPassengerOfSameVehicle(target);
+        }
+    }
+     */
 
     protected void doPostHurtEffects(LivingEntity target) {
         // pos no mas
@@ -468,4 +463,27 @@ public class MagicProjectile extends Projectile {
         this.setPos(x, y, z);
         this.setRot(yRot, xRot);
     }
+
+
+    // find closest face of collsion box
+    // I think the reversing delta movement approach is actually better
+    // but this part was so damn complicated to debug and fix that i dont really want to remove it
+                /*
+                AABB box = entityHitResult.getEntity().getBoundingBox().inflate(aabbInflateFactor);
+                double dx = Mather.minAbsDiff(hitLoc.x, box.minX, box.maxX);
+                double dy = Mather.minAbsDiff(hitLoc.y, box.minY, box.maxY);
+                double dz = Mather.minAbsDiff(hitLoc.z, box.minZ, box.maxZ);
+                Debug.print("Distances to box : ", dx, dy, dz);
+                Debug.print("Box coords : ", box.minX, box.maxX, box.minY, box.maxY, box.minZ, box.maxZ);
+                Vec3i dir;
+                if (dx < dy) {
+                    dir = dx < dz ? new Vec3i(1,0,0) : new Vec3i(0,0,1);
+                } else {
+                    dir = dy < dz ? new Vec3i(0,1,0) : new Vec3i(0,0,1);
+                }
+                diff = nextTickPos.subtract(hitLoc);
+                diff = bounceDir(dir, diff);
+                bounceAndPoint(dir);
+                */
+
 }

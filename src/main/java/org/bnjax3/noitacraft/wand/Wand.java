@@ -36,7 +36,7 @@ public class Wand {
     }
 
     public void Cast(Level level, Player player, SpellGroup[] spellGroups, int groupIndex){
-        spellGroups[groupIndex].Cast(player, level, player.getEyePosition(1), player.getViewVector(1));
+        spellGroups[groupIndex].Cast(player, level, player.getEyePosition(0), player.getViewVector(0), true);
 
     }
 

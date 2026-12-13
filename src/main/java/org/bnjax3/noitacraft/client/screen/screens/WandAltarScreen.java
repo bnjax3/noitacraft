@@ -1,4 +1,4 @@
-package org.bnjax3.noitacraft.gui.screen.screens;
+package org.bnjax3.noitacraft.client.screen.screens;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -50,9 +50,9 @@ public class WandAltarScreen extends AbstractContainerScreen<WandAltarMenu> {
             counter = ((WandItem) wandItemStack.getItem()).wand.Capacity;
         }
         for (int i = 0; i <= 2; i++){
-            int posy = i*18 + 9 + 91;
+            int posy = i*18 + 50 + topPos;
             for (int j = 0; j <= 8; j++){
-                int posx = j*18 + 9 + 150;
+                int posx = j*18 + 7 + leftPos;
                 if (counter == 0) return;
                 guiGraphics.blit(SLOT, posx, posy, 0, 0, 18, 18, 18, 18);
                 counter--;

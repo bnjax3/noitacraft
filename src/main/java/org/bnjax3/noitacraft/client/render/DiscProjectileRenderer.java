@@ -30,9 +30,8 @@ public class DiscProjectileRenderer<T extends DiscProjectile> extends EntityRend
     @Override
     public void render(T projectile, float yaw, float partialTick, PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight) {
         poseStack.pushPose();
-        if (projectile.getDeltaMovement().horizontalDistanceSqr() > 1.0E-4) {
-            poseStack.mulPose(Axis.YP.rotationDegrees(Mth.lerp(partialTick, projectile.yRotO, projectile.getYRot())));
-        }
+        poseStack.mulPose(Axis.YP.rotationDegrees(Mth.lerp(partialTick, projectile.yRotO, projectile.getYRot())));
+
         poseStack.mulPose(Axis.ZP.rotationDegrees(0)); // Mth.lerp(partialTick, projectile.xRotO, projectile.getXRot())
         float rotation = (projectile.tickCount + partialTick) * ROT_CHANGE;
 

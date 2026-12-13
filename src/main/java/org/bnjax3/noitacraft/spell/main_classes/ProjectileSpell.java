@@ -42,12 +42,10 @@ public abstract class ProjectileSpell extends Spell {
     @Override
     public void ExecuteOnCast(SpellGroup spellGroup, Entity entity, Level world, Vec3 position, Vec3 rotation) {
         Shoot(spellGroup, entity, world, position, rotation);
-
     }
 
     public void Shoot(SpellGroup spellGroup, Entity owner, Level world, Vec3 position, Vec3 DirVector){
         if (!world.isClientSide) {
-            position.add(DirVector.scale(this.distPlayerFactor));
             MagicProjectile projectile = new MagicProjectile(projectileRegistryObject.get(), position, world, this);
             projectile.setSpellGroup(spellGroup);
             projectile.setOwner(owner);
@@ -114,8 +112,10 @@ public abstract class ProjectileSpell extends Spell {
         }
     }
 
-    public void ExecuteOnProjectileTickUnshared(MagicProjectile projectile) {
-        // same as executeOnProjectileTick but only applied to the projectile of the spell, not the spell group
+    /**
+     * this function is executed by only this projectile every tick
+     */
+    public void OnProjectileTickUnshared(MagicProjectile projectile) {
     }
 
     public float getSpeed() {

@@ -11,7 +11,7 @@ public class SpiralArc extends ModifierSpell {
     }
 
     @Override
-    public void ExecuteOnProjectileTick(MagicProjectile projectile) {
+    public void OnProjectileTick(MagicProjectile projectile) {
         float xRot = projectile.getXRot() + ((float) 3 / projectile.getTicksAlive());
         float yRot = projectile.getYRot();
         double h = projectile.getDeltaMovement().length();
