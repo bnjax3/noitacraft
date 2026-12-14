@@ -3,7 +3,6 @@ package org.bnjax3.noitacraft.entityblock.entityblocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -16,7 +15,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.ParametersAreNonnullByDefault;
-import java.util.Arrays;
 
 public class WandAltarEntity extends BlockEntity {
     private final ItemStackHandler itemStackHandler = createItemHandler();
@@ -85,7 +83,7 @@ public class WandAltarEntity extends BlockEntity {
 
     public void extractWand() {
         ItemStack wandItem = getWandWithSpells();
-        ((WandItem) wandItem.getItem()).setGroupIndex(0);
+        ((WandItem) wandItem.getItem()).setGroupIndex(wandItem, 0);
         clearSpellSlots(((WandItem) wandItem.getItem()).getSpellItems(wandItem).length);
     }
 

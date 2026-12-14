@@ -10,12 +10,20 @@ import java.util.ArrayList;
 
 public class SpellGroup {
     public ArrayList<Spell> Spells;
-    public final Wand wand;
     private SpellProperties spellProperties;
+    public static final SpellGroup EMPTY = new SpellGroup(new ArrayList<>(), new SpellProperties());
+
     public SpellGroup(ArrayList<Spell> spells, Wand wand) {
         Spells = spells;
-        this.wand = wand;
         spellProperties = new SpellProperties(wand);
+        for (Spell spell : Spells){
+            spell.Modify(this);
+        }
+    }
+
+    public SpellGroup(ArrayList<Spell> spells, SpellProperties spellProperties) {
+        Spells = spells;
+        this.spellProperties = spellProperties;
         for (Spell spell : Spells){
             spell.Modify(this);
         }
@@ -57,10 +65,6 @@ public class SpellGroup {
             return count;
         }
 
-
-
-
-
     @Override
     public String toString() {
         return "SpellGroup{ " +
@@ -88,4 +92,5 @@ public class SpellGroup {
     public void setSpellProperties(SpellProperties spellProperties) {
         this.spellProperties = spellProperties;
     }
+    
 }

@@ -28,31 +28,40 @@ public class Noitacraft {
     // FML will recognize some parameter types like IEventBus or ModContainer and pass them in automatically.
     public Noitacraft(IEventBus eventBus, ModContainer modContainer) {
         /*
-        TODO: as of 29/11/26 DAMN THIS PROJECT IS OLD
+        TODO: as of 13/12/26 DAMN THIS PROJECT IS OLD
         --- Short term ---
-        Make everything work again
+        - Make models for currently added projSpells
+        - Probably remove all the null handling from the wands and spells and replace with Spell.EMPTY or smt
+        - Implement recoil for shooter
+        - Implement pierces and full piercing probably
+        - wandAltarEntity saves data incorrectly
+        - problema client side packets
+
         THEN:
+        - make spells damage terrain? entity blocks i think
         - Sprites BOOOOOo
         - Make more spells
         - Make more projectiles
         - Make more wands
+
         THEN:
-        - add mana functionality (as a kind of durability) (hellish probably)
+        - add loot tables and recipes (long term)
         - add uses to spells (have to change like 90% of the casting code probably AAARRGHGHH)
-        - Make Utils.formattooltipdata better
         - hacer que la tooltip de la varita muestre los spells que contiene    DOLOR DE CULOOOOOO
         - Register MagicProjectile data on entity nbts  NOOOOOOOOOOOOOOOOOOOOOO GOOOOD PLEASE NOOOOOOOOOO
+        - Make Utils.formattooltipdata better
 
         --- Medium-Long term ---
         - fix the light spells (currently commented out)
         - different held models for wands (currently look like ass)
         - also fix the textures because theyre ugly as hell when in hand
         - traducciones a español (solo argentina)(vamos carajo)
-        - add loot tables and recipes (long term)
         - add sound effects?? (also long term)
         - GREG? (Ultra long term)
 
         DONE:
+        - add mana functionality (as a kind of durability) (hellish probably) (hey i actually did this)
+        - Make everything work again (yippe)
         - make at least 1 projectile work correctly then add more shit
         - something ig
         - The WandAltarTile extract function always returns null for no reason -> broke even worse now wtf      FIXED LETS FUCKING GOOOOOO
@@ -63,17 +72,9 @@ public class Noitacraft {
         - maybe fix the burning pile of shit that are like half of all the functions on SpellGroup
            (and fix the spell propeties thingy because im not sure if it works with other
             special properties like those in the OnCast method)
-         */
+        */
         // Register the commonSetup method for modloading
         eventBus.addListener(this::commonSetup);
-        /*
-        ModBlocks.register(eventBus);
-        ModTileEntities.register(eventBus);
-        ModEntities.register(eventBus);
-        ModItems.register(eventBus);
-        ModContainers.register(eventBus);
-        // Register the Deferred Register to the mod event bus so blocks get registered
-         */
         EntityBlocks.register(eventBus);
         Blocks.register(eventBus);
         Items.register(eventBus);

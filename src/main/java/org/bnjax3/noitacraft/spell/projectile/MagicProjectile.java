@@ -5,6 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -23,6 +24,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
+import org.bnjax3.noitacraft.other.Debug;
 import org.bnjax3.noitacraft.other.Mather;
 import org.bnjax3.noitacraft.spell.main_classes.ProjectileSpell;
 import org.bnjax3.noitacraft.spell.main_classes.Spell;
@@ -36,7 +39,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @SuppressWarnings("SuspiciousNameCombination")
-public class MagicProjectile extends Projectile {
+public class MagicProjectile extends Projectile implements IEntityWithComplexSpawn {
     public ProjectileSpell Spell;
     protected static final EntityDataAccessor<Integer> BOUNCES = SynchedEntityData.defineId(MagicProjectile.class, EntityDataSerializers.INT);
     private int lifetimeLeft;
@@ -54,6 +57,7 @@ public class MagicProjectile extends Projectile {
         Spell = Spells.DEFAULT_SPELL;
         // para que no se use el metodo de la super que es una cagada
         this.setNoGravity(true);
+        spellGroup = SpellGroup.EMPTY;
     }
     public MagicProjectile(EntityType<? extends MagicProjectile> entityType, Level world, ProjectileSpell spell) {
         this(entityType, world);
@@ -78,7 +82,7 @@ public class MagicProjectile extends Projectile {
     // TODO BIEN SERIO PQ SINO ME OLVIDO  ya es hora de ponernos muy serios
     // 1- COLISIONES CON ENTIDADES NO FUNCIONAN CON PROYECTILES LENTOS O TRIGGERS POR ALGUNA RAZON (SE ME OCURE DMOV Y CLIP COMO CAUSANTE) -- cfeo que soluvcionado
     // 2- COLISIONES CON EL OWNER (PROJECTILE CHEQUEA LEFTOWNER, NO SE COMO SACARLO)
-    // 3- Movimiento del jugador se suma al movimiento del proyectil
+    // 3- Movimiento del jugador se tiene que sumar al movimiento del proyectil
     @Override
     public void tick() {
         super.tick();
@@ -177,12 +181,10 @@ public class MagicProjectile extends Projectile {
     }
 
     private void doTickFunctionalities() {
-        if (spellGroup != null) {
-            for (Spell spell : spellGroup.Spells) {
-                // System.out.println(spell);
-                if (spell != null) {
-                    spell.OnProjectileTick(this);
-                }
+        for (Spell spell : spellGroup.Spells) {
+            // System.out.println(spell);
+            if (spell != null) {
+                spell.OnProjectileTick(this);
             }
         }
     }
@@ -242,11 +244,11 @@ public class MagicProjectile extends Projectile {
     public void onBounceEntity(EntityHitResult hitResult){
         damage(hitResult);
     }
-    public void onBounceBlock(BlockHitResult hitResult){
+    public void onBounceBlock(BlockHitResult hitResult){}
 
-    }
     /** YOU MUST ALWAYS ASSIGN THIS TO THE PROJECTILE BEFORE SPAWNING ITT!1!!!
      * AND IF YOU DONT, THE GAME KILLS ITSELF
+     * (i actually think i solved it?)
      * */
     public void setSpellGroup(SpellGroup spellGroup) {
         this.spellGroup = spellGroup;
@@ -266,7 +268,7 @@ public class MagicProjectile extends Projectile {
     @SuppressWarnings("Unused")
     protected void doKnockback(@NotNull LivingEntity entity, @NotNull DamageSource damageSource) {
         double d1 = Math.max(0.0, 1.0 - entity.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
-        Vec3 vec3 = this.getDeltaMovement().normalize().scale(knockback * 0.1f * d1);
+        Vec3 vec3 = this.getDeltaMovement().normalize().scale(knockback * 0.05f * d1);
         if (vec3.lengthSqr() > 0.0) {
             entity.push(vec3.x, vec3.y, vec3.z);
         }
@@ -462,6 +464,27 @@ public class MagicProjectile extends Projectile {
     public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
         this.setPos(x, y, z);
         this.setRot(yRot, xRot);
+    }
+
+    @Override
+    public void writeSpawnData(@NotNull RegistryFriendlyByteBuf buf) {
+        Vec3 movement = getDeltaMovement();
+        float yaw = (float) Mth.atan2(movement.x, movement.z);
+        float pitch = (float) Mth.atan2(movement.y, movement.horizontalDistance());
+
+        buf.writeShort((int) (yaw / 360.0F * 65536.0F));
+        buf.writeShort((int) ((pitch + 90.0F) / 180.0F * 65535.0F));
+        buf.writeFloat((float) movement.length());
+    }
+
+    @Override
+    public void readSpawnData(@NotNull RegistryFriendlyByteBuf buf) {
+        float yaw = (buf.readShort() & 0xFFFF) * (360.0F / 65536.0F);
+        float pitch = (buf.readShort() & 0xFFFF) * (180.0F / 65535.0F) - 90.0F;
+        double magnitude = buf.readFloat();
+
+        Debug.print("Reading Dmov : ", Vec3.directionFromRotation(pitch, yaw).scale(magnitude));
+        setDeltaMovement(Vec3.directionFromRotation(pitch, yaw).scale(magnitude));
     }
 
 
