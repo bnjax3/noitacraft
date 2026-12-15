@@ -46,6 +46,10 @@ public static final DeferredHolder<EntityType<?>, EntityType<SparkBoltProjectile
         ENTITY_TYPES.register("egg_projectile", () -> EntityType.Builder.<EggProjectile>of(EggProjectile::new, MobCategory.MISC)
             .sized(0.4f, 0.5f).build("egg_projectile"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<LongDistanceCastProjectile>> LONG_DIST_CAST =
+        ENTITY_TYPES.register("long_dist_cast", () -> EntityType.Builder.<LongDistanceCastProjectile>of(LongDistanceCastProjectile::new, MobCategory.MISC)
+            .sized(0.4f, 0.5f).build("long_dist_cast"));
+
 
 
     public static void register(IEventBus eventBus){

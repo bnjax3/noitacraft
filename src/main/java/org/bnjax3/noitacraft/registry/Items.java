@@ -91,11 +91,16 @@ public class Items {
     public static final DeferredItem<SpellItem> LIFETIME_PLUS = registerSpellItem(Spells.LIFETIME_PLUS);
     public static final DeferredItem<SpellItem> HEAVY_SPREAD_ITEM = registerSpellItem(Spells.HEAVY_SPREAD);
 
+
+    public static final DeferredItem<SpellItem> DMG_PLUS_ITEM = registerSpellItem(Spells.DMG_PLUS);
     public static final DeferredItem<SpellItem> HEAVY_SHOT_ITEM = registerSpellItem(Spells.HEAVY_SHOT);
     public static final DeferredItem<SpellItem> BLOODLUST_ITEM = registerSpellItem(Spells.BLOODLUST);
 
+    public static final DeferredItem<SpellItem> SPREAD_MINUS_ITEM = registerSpellItem(Spells.SPREAD_MINUS);
+
     public static final DeferredItem<SpellItem> SPIRAL_ITEM = registerSpellItem(Spells.SPIRAL);
 
+    public static final DeferredItem<SpellItem> LONG_DIST_CAST_ITEM = registerSpellItem(Spells.LONG_DISTANCE_CAST);
     // ----------------------------------------- FUNCTIONS -----------------------------------------------------------
 
     @SuppressWarnings("unchecked")

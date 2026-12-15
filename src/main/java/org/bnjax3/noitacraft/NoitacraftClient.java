@@ -62,6 +62,7 @@ public class NoitacraftClient {
         event.registerEntityRenderer(Entities.SPITTER_PROJECTILE.get(), EmptyRenderer::new);
         event.registerEntityRenderer(Entities.CHAINSAW_PROJECTILE.get(), EmptyRenderer::new);
         event.registerEntityRenderer(Entities.EGG_PROJECTILE.get(), EmptyRenderer::new);
+        event.registerEntityRenderer(Entities.LONG_DIST_CAST.get(), EmptyRenderer::new);
     }
 
     // idk

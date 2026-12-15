@@ -89,6 +89,7 @@ public class MagicProjectile extends Projectile implements IEntityWithComplexSpa
         Vec3 dMov = this.getDeltaMovement();
         // ====================== FROM ABSTRACTARROW ============================
         if (this.xRotO == 0.0F && this.yRotO == 0.0F) {
+            Debug.print("Corre?");
             double d0 = dMov.horizontalDistance();
             this.setYRot((float)(Mth.atan2(dMov.x, dMov.z) * Mather.RadToDeg));
             this.setXRot((float)(Mth.atan2(dMov.y, d0) * Mather.RadToDeg));
@@ -118,12 +119,14 @@ public class MagicProjectile extends Projectile implements IEntityWithComplexSpa
             Vec3 nextTickPos = pos.add(diff);
             BlockHitResult blockHitResult = this.level().clip(new ClipContext(pos, nextTickPos, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
             EntityHitResult entityHitResult = this.findHitEntity(pos, nextTickPos);
-            if (blockHitResult.getType() == HitResult.Type.MISS && (entityHitResult == null || entityHitResult.getType() == HitResult.Type.MISS)){
+            boolean hitBlockFlag = blockHitResult.getType() != HitResult.Type.MISS && blockCollision();
+            boolean hitEntityFlag = entityHitResult != null && entityCollision();
+            Debug.print("Hit Results : ", hitBlockFlag, hitEntityFlag);
+            if (!hitBlockFlag && !hitEntityFlag){
                 // if both miss break the loop and proceed with the movement
                 moveWithDelta(pos, diff);
                 break;
-            } else if (blockHitResult.getType() != HitResult.Type.MISS
-                && (entityHitResult == null || blockHitResult.getLocation().distanceTo(pos) < entityHitResult.getLocation().distanceTo(pos))) {
+            } else if (hitBlockFlag && ((!hitEntityFlag) || blockHitResult.getLocation().distanceToSqr(pos) < entityHitResult.getLocation().distanceToSqr(pos))) {
                 Vec3 hitLoc = blockHitResult.getLocation();
                 this.setPos(hitLoc);
                 // bounce processing
@@ -138,7 +141,6 @@ public class MagicProjectile extends Projectile implements IEntityWithComplexSpa
                 setBouncesLeft(getBouncesLeft() - 1);
             } else {
                 // entity case
-                //noinspection DataFlowIssue
                 Vec3 hitLoc = entityHitResult.getLocation();
                 this.setPos(hitLoc);
                 if (!Spell.bounceOnEntity(this, entityHitResult) || getBouncesLeft() < 1){
@@ -148,20 +150,12 @@ public class MagicProjectile extends Projectile implements IEntityWithComplexSpa
                 // bounce processing
                 onBounceEntity(entityHitResult);
                 this.setDeltaMovement(this.getDeltaMovement().scale(-1));
-                // so that the projectile doesnt get stuck inside the entity and collides multiple times
+                // so that the projectile doesnt get stuck inside the entity and collides multiple times ig
                 this.setPos(hitLoc.add(this.getDeltaMovement().normalize().scale(0.1f)));
                 this.setYRot(getYRot() + 180.0F);
                 this.yRotO += 180.0F;
                 setBouncesLeft(getBouncesLeft() - 1);
             }
-            // creo que SIEMPRE que se quede sin movimiento para el tick y haya chocado es cero
-            // creo que no hace falta y es RIGGERLICIOUS (por el if del doble miss)
-            /*
-            if (diff.x == 0 && diff.y == 0 && diff.z == 0){
-                System.out.println("hola corri y no soy RIGGERLICIOUS");
-                break;
-            }
-             */
         }
         // do gravity
         dMov = getDeltaMovement();
@@ -206,6 +200,7 @@ public class MagicProjectile extends Projectile implements IEntityWithComplexSpa
     public Vec3 bounceDir(Vec3i dir){
         return this.bounceDir(dir, getDeltaMovement());
     }
+
     public void bounceAndPoint(Vec3i dir){
         this.setDeltaMovement(bounceDir(dir));
         this.pointTowards(getDeltaMovement());
@@ -468,13 +463,15 @@ public class MagicProjectile extends Projectile implements IEntityWithComplexSpa
 
     @Override
     public void writeSpawnData(@NotNull RegistryFriendlyByteBuf buf) {
-        Vec3 movement = getDeltaMovement();
-        float yaw = (float) Mth.atan2(movement.x, movement.z);
-        float pitch = (float) Mth.atan2(movement.y, movement.horizontalDistance());
+        Vec3 dMov = getDeltaMovement();
+        float yaw = (float) -Mth.atan2(dMov.x, dMov.z) * Mather.RadToDegF;
+        float pitch = (float) -Mth.atan2(dMov.y, dMov.horizontalDistance()) * Mather.RadToDegF;
 
         buf.writeShort((int) (yaw / 360.0F * 65536.0F));
         buf.writeShort((int) ((pitch + 90.0F) / 180.0F * 65535.0F));
-        buf.writeFloat((float) movement.length());
+        buf.writeFloat((float) dMov.length());
+        Debug.print("Writing Dmov OG : ", dMov);
+        Debug.print("Writing Dmov Reconstructed : ", Vec3.directionFromRotation(pitch, yaw).scale(dMov.length()));
     }
 
     @Override
@@ -487,7 +484,13 @@ public class MagicProjectile extends Projectile implements IEntityWithComplexSpa
         setDeltaMovement(Vec3.directionFromRotation(pitch, yaw).scale(magnitude));
     }
 
+    public boolean blockCollision(){
+        return true;
+    }
 
+    public boolean entityCollision(){
+        return true;
+    }
     // find closest face of collsion box
     // I think the reversing delta movement approach is actually better
     // but this part was so damn complicated to debug and fix that i dont really want to remove it

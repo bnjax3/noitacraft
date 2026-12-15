@@ -49,7 +49,6 @@ public abstract class ProjectileSpell extends Spell {
             MagicProjectile projectile = new MagicProjectile(projectileRegistryObject.get(), position, world, this);
             projectile.setSpellGroup(spellGroup);
             projectile.setOwner(owner);
-
             Vec3 spreadedRot = applySpread(DirVector, spellGroup.getSpellProperties().getSpread() + this.getSpread());
             projectile.shoot(spreadedRot.x, spreadedRot.y, spreadedRot.z, this.getSpeed() * spellGroup.getSpellProperties().getSpeedMult(), 0);
             world.addFreshEntity(projectile);
@@ -58,6 +57,9 @@ public abstract class ProjectileSpell extends Spell {
 
     public Vec3 applySpread(Vec3 dir, float spread){
         // dir vector is guaranteed to be unit i think
+        if (spread <= 0) {
+            return dir;
+        }
         float radSpread = (float) (Math.max(spread, 0) * Mather.DegToRad);
         // la idea es pensar un circulo aleatorio donde radSpread es el radio que va a ser multiplicado por un numero de 0 a 1
         // y el angulo va a ir de 0 a 2pi

@@ -80,6 +80,9 @@ public class Spells {
 
     public static final SpiralArc SPIRAL = new SpiralArc("spiral_arc", new SpellProperties().setCastDelay(-0.10f).setLifetime(16).setDamageBonus(2.5f));
 
+    public static final ModifierSpell DMG_PLUS = new HeavyShot("damage_plus", new SpellProperties()
+        .setManaDrain(5).setDamageBonus(2)
+        .setRecoil(10).setCastDelay(0.083f));
 
     public static final ModifierSpell HEAVY_SHOT = new HeavyShot("heavy_shot", new SpellProperties()
             .setManaDrain(7).setSpeedMult(0.3f)
@@ -90,6 +93,13 @@ public class Spells {
             .setRecoil(30).setDamageBonus(32.5f / 5)
             .setSpread(6).setCastDelay(0.13f)
             .setManaDrain(2).setFriendlyFire(true));
+
+    public static final ModifierSpell SPREAD_MINUS = new ModifierSpell("reduce_spread", new SpellProperties()
+        .setManaDrain(1).setSpread(-60));
+
+    public static final TimerSpell LONG_DISTANCE_CAST = (TimerSpell) new TimerSpell("long_distance_cast", Entities.LONG_DIST_CAST,
+        new ProjectileProperties().setDamage(0).setLifetime(1).setSpeed(4), 1, 1)
+        .setDistPlayerFactor(0).setCastDelay(-0.083f);
 
     /*
     if i ever need to register spell names here

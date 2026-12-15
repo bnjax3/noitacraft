@@ -66,4 +66,8 @@ public abstract class Debug {
     public static void print(short data) {
         System.out.println(data);
     }
+
+    public static void print(String append, boolean... data) {
+        System.out.println(append + Arrays.toString(data));
+    }
 }

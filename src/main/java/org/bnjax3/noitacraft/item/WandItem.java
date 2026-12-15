@@ -18,6 +18,7 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import org.bnjax3.noitacraft.other.Mather;
 import org.bnjax3.noitacraft.other.Utils;
+import org.bnjax3.noitacraft.registry.MobEffects;
 import org.bnjax3.noitacraft.spell.main_classes.Spell;
 import org.bnjax3.noitacraft.wand.SpellGroup;
 import org.bnjax3.noitacraft.wand.Wand;
@@ -70,11 +71,12 @@ public class WandItem extends Item {
         if (level.isClientSide || getCastDelay(stack) > 0 || getRechargeTime(stack) > 0) return;
         SpellItem[] spellItems = getSpellItems(stack);
         ArrayList<Spell> spells = new ArrayList<>();
-        // initializes spells with the spellItem array
+        // initializes spells with the spellItem array (also needs to charge mana for the tick of use bc on inv tick doesnt execute for some reason, now i should add some check to
+        // see if both inv tick and use tick are executing aghhhhhhhh)
         // Removes all spells that are too expensive or null
         // if you cant afford anything skip casting (odio a los pobres)
         boolean empty = true;
-        int budget = (int) getMana(stack);
+        float budget = getMana(stack) + chargeMana(livingEntity);
         int groupIndex = getGroupIndex(stack);
         for (SpellItem spellItem : spellItems) {
             if (spellItem != null) {
@@ -107,7 +109,7 @@ public class WandItem extends Item {
             return;
         }
         wand.Cast(level, (Player) livingEntity, spellGroups, groupIndex);
-        setMana(stack, budget);
+        setMana(stack, Math.min(budget, this.wand.ManaMax));
         double castDelay = spellGroups[groupIndex].getSpellProperties().getCastDelay();
         if (castDelay > 0) {
             setCastDelay(stack, Utils.secsToTicks(castDelay));
@@ -128,9 +130,9 @@ public class WandItem extends Item {
     public void inventoryTick(@NotNull ItemStack stack, Level level, @NotNull Entity entity, int slotId, boolean isSelected) {
         if (level.isClientSide) {return;}
         float mana = getMana(stack);
-        float addedMana = 0;
+        float addedMana = mana;
         if (mana < wand.ManaMax) {
-            addedMana = mana + (wand.ManaChargeSpeed / 20f);
+            addedMana += chargeMana(entity);
             setMana(stack, addedMana);
         }
         // if adding the mana to the wand this tick goes over the limit, set it to the limit
@@ -180,6 +182,16 @@ public class WandItem extends Item {
     @Override
     public int getBarColor(@NotNull ItemStack stack) {
         return 0x6688FF;
+    }
+
+    /** Calculates 1 tick of mana charging
+     */
+    private float chargeMana(Entity entity){
+        if (entity instanceof LivingEntity && ((LivingEntity)entity).hasEffect(MobEffects.MANA_REGEN)) {
+            return wand.ManaChargeSpeed / 5f;
+        } else {
+            return wand.ManaChargeSpeed / 20f;
+        }
     }
 
     public static int getGroupIndex(ItemStack stack) {
