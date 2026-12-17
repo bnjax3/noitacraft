@@ -4,6 +4,7 @@ package org.bnjax3.noitacraft.registry;
 import org.bnjax3.noitacraft.spell.main_classes.*;
 import org.bnjax3.noitacraft.spell.spells.modifiers.HeavyShot;
 import org.bnjax3.noitacraft.spell.spells.modifiers.Light;
+import org.bnjax3.noitacraft.spell.spells.projectiles.LongDistCast;
 import org.bnjax3.noitacraft.spell.spells.paths.SpiralArc;
 import org.bnjax3.noitacraft.spell.spells.projectiles.*;
 
@@ -23,8 +24,8 @@ public class Spells {
             .setGravity(0.025f)
             .setLifetime(20).setKnockback(1)
     ).setDistPlayerFactor(0.15f).setCastDelay(0.05f).setSpread(-1);
-    public static final Spell SPARK_BOLT_TRIGGER = new TriggerSpell(SPARK_BOLT).setManaDrain(10);
-    public static final Spell SPARK_BOLT_TIMER = new TimerSpell(SPARK_BOLT, 10).setManaDrain(10); // ahora si
+    public static final TriggerSpell SPARK_BOLT_TRIGGER = (TriggerSpell) new TriggerSpell(SPARK_BOLT).setManaDrain(10);
+    public static final TimerSpell SPARK_BOLT_TIMER = (TimerSpell) new TimerSpell(SPARK_BOLT, 10).setManaDrain(10); // ahora si
 
     // porque sino /summon a cualquier proyectil crashea a la re bosta
     public static final ProjectileSpell DEFAULT_SPELL = new SparkBolt("default_spell",5, Entities.SPARK_BOLT_PROJECTILE, new ProjectileProperties(3));
@@ -55,8 +56,8 @@ public class Spells {
             .setCastDelay(-0.02f).setSpread(6);
     public static final TimerSpell SPITTER_BOLT_TIMER = (TimerSpell) new TimerSpell(SPITTER_BOLT, 14).setManaDrain(16);
 
-    public static final TriggerSpell HOLLOW_EGG = (TriggerSpell) new HollowEgg("hollow_egg", Entities.EGG_PROJECTILE,
-            new ProjectileProperties().setSpeed(0.75f).setGravity(0.3f).setDamage(1)
+    public static final TriggerSpell HOLLOW_EGG = (TriggerSpell) new HollowEgg(
+        new ProjectileSpell("hollow_egg", Entities.EGG_PROJECTILE, new ProjectileProperties().setSpeed(0.75f).setGravity(0.3f).setDamage(1)), 1
     ).setCastDelay(-0.2f).setManaDrain(30);
 
     public static final MulticastSpell DOUBLE_CAST = new MulticastSpell("double_cast",0,2);
@@ -97,9 +98,9 @@ public class Spells {
     public static final ModifierSpell SPREAD_MINUS = new ModifierSpell("reduce_spread", new SpellProperties()
         .setManaDrain(1).setSpread(-60));
 
-    public static final TimerSpell LONG_DISTANCE_CAST = (TimerSpell) new TimerSpell("long_distance_cast", Entities.LONG_DIST_CAST,
-        new ProjectileProperties().setDamage(0).setLifetime(1).setSpeed(4), 1, 1)
-        .setDistPlayerFactor(0).setCastDelay(-0.083f);
+    public static final LongDistCast LONG_DISTANCE_CAST = (LongDistCast) new LongDistCast(
+        new ProjectileSpell("long_distance_cast", Entities.LONG_DIST_CAST, new ProjectileProperties().setDamage(0).setLifetime(1).setSpeed(4)).setDistPlayerFactor(0),
+        1, 1).setCastDelay(-0.083f);
 
     /*
     if i ever need to register spell names here

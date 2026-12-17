@@ -18,10 +18,12 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import org.bnjax3.noitacraft.other.Mather;
 import org.bnjax3.noitacraft.other.Utils;
+import org.bnjax3.noitacraft.registry.Items;
 import org.bnjax3.noitacraft.registry.MobEffects;
 import org.bnjax3.noitacraft.spell.main_classes.Spell;
 import org.bnjax3.noitacraft.wand.SpellGroup;
 import org.bnjax3.noitacraft.wand.Wand;
+import org.checkerframework.checker.units.qual.A;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -43,6 +45,7 @@ public class WandItem extends Item {
         if (!tag.contains("SpellItems")) {
             // creo uno nuevo si no existe
             SpellItem[] spellItems = new SpellItem[wand.Capacity];
+            Arrays.fill(spellItems, Items.EMPTY.get());
             tag.put("SpellItems", Utils.toWandNBT(spellItems));
             return spellItems;
         }
@@ -79,16 +82,12 @@ public class WandItem extends Item {
         float budget = getMana(stack) + chargeMana(livingEntity);
         int groupIndex = getGroupIndex(stack);
         for (SpellItem spellItem : spellItems) {
-            if (spellItem != null) {
-                if (spellItem.spell.getManaDrain() <= budget) {
-                    budget -= spellItem.spell.getManaDrain();
-                    spells.add(spellItem.spell);
-                    empty = false;
-                } else {
-                    spells.add(null);
-                }
+            if (spellItem.spell.getManaDrain() <= budget) {
+                budget -= spellItem.spell.getManaDrain();
+                spells.add(spellItem.spell);
+                empty = false;
             } else {
-                spells.add(null);
+                spells.add(Spell.EMPTY);
             }
         }
         if (empty) {

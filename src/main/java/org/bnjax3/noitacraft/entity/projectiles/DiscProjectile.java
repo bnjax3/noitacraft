@@ -13,7 +13,7 @@ public class DiscProjectile extends MagicProjectile {
     }
     public DiscProjectile(EntityType<DiscProjectile> entityType, Level world, ProjectileSpell spell) {
         this(entityType, world);
-        Spell = spell;
+        this.spell = spell;
         // para que no se use el metodo de la super que es una cagada
     }
 

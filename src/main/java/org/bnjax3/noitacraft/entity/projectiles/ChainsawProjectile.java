@@ -13,7 +13,7 @@ public class ChainsawProjectile extends MagicProjectile {
     }
     public ChainsawProjectile(EntityType<ChainsawProjectile> entityType, Level world, ProjectileSpell spell) {
         this(entityType, world);
-        Spell = spell;
+        this.spell = spell;
     }
 
     public ChainsawProjectile(EntityType<ChainsawProjectile> entityType, double x, double y, double z, Level world, ProjectileSpell spell) {

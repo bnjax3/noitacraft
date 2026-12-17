@@ -17,6 +17,7 @@ import java.util.List;
 
 public class SpellItem extends Item {
     public Spell spell;
+
     public SpellItem(Item.Properties properties, Spell spell) {
         super(properties);
         this.spell = spell;

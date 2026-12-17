@@ -7,6 +7,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.bnjax3.noitacraft.spell.main_classes.ProjectileSpell;
 import org.bnjax3.noitacraft.spell.projectile.MagicProjectile;
+import org.bnjax3.noitacraft.spell.spells.projectiles.HollowEgg;
 
 public class EggProjectile extends MagicProjectile {
     public EggProjectile(EntityType<EggProjectile> entityType, Level world) {
@@ -14,7 +15,7 @@ public class EggProjectile extends MagicProjectile {
     }
     public EggProjectile(EntityType<EggProjectile> entityType, Level world, ProjectileSpell spell) {
         this(entityType, world);
-        Spell = spell;
+        this.spell = spell;
         // para que no se use el metodo de la super que es una cagada
     }
 

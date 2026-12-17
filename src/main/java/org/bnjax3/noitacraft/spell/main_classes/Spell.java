@@ -13,6 +13,8 @@ public class Spell {
     public String name; // thought it was better practice to store the name here
     public SpellProperties properties;
     private int uses = -1;
+    public static final Spell EMPTY = new Spell("empty");
+
     public Spell(String name, SpellProperties projectileProperties){
         this.name = name;
         this.properties = projectileProperties;
@@ -67,6 +69,10 @@ public class Spell {
 
     public void ModifyProjectileOnCast(MagicProjectile projectile){
 
+    }
+
+    public boolean grabsPayload(){
+        return false;
     }
 
     public boolean hasPayload() {

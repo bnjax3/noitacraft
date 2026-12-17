@@ -30,6 +30,8 @@ public class Items {
         true, 2.0f, Optional.of(ItemStack.EMPTY), List.of(new FoodProperties.PossibleEffect(() -> (net.minecraft.world.effect.MobEffectInstance)
             MobEffects.CONFUSION, 50)))));
 
+    public static final DeferredItem<SpellItem> EMPTY = ITEMS.register("empty", () -> new SpellItem(new Item.Properties(), Spell.EMPTY));
+
     // -----------------------------------------  WANDITEMS  ----------------------------------------------------------
 
     public static final DeferredItem<WandItem> STARTER_WAND = registerWand("starter_wand", new Wand(false, 1,0.2f, 0.45f, 100, 30, 3, 0, 1 ));

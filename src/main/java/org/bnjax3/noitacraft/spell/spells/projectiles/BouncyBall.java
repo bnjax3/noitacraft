@@ -30,7 +30,7 @@ public class BouncyBall extends ProjectileSpell {
         projectile.setSpellGroup(spellGroup);
         projectile.setOwner(owner);
 
-        Vec3 spreadedRot = applySpread(DirVector, spellGroup.getSpellProperties().getSpread() + this.getSpread());
+        Vec3 spreadedRot = ApplySpread(DirVector, spellGroup.getSpellProperties().getSpread() + this.getSpread());
         projectile.shoot(spreadedRot.x, spreadedRot.y, spreadedRot.z, this.getSpeed() * spellGroup.getSpellProperties().getSpeedMult(), 0);
         world.addFreshEntity(projectile);
     }

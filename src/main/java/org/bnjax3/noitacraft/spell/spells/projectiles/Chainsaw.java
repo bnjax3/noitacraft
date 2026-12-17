@@ -13,7 +13,8 @@ import org.bnjax3.noitacraft.spell.projectile.MagicProjectile;
 import org.bnjax3.noitacraft.wand.SpellGroup;
 
 public class Chainsaw extends ProjectileSpell {
-    public Chainsaw(String name, int manaDrain, DeferredHolder<EntityType<?>, ? extends EntityType<? extends MagicProjectile>> projectileRegistryObject, ProjectileProperties projectileProperties) {
+    public Chainsaw(String name, int manaDrain, DeferredHolder<EntityType<?>, ? extends EntityType<? extends MagicProjectile>> projectileRegistryObject,
+                    ProjectileProperties projectileProperties) {
         super(name, manaDrain, projectileRegistryObject, projectileProperties);
     }
 
@@ -23,7 +24,7 @@ public class Chainsaw extends ProjectileSpell {
         projectile.setSpellGroup(spellGroup);
         projectile.setOwner(owner);
 
-        Vec3 spreadedRot = applySpread(DirVector, spellGroup.getSpellProperties().getSpread() + this.getSpread());
+        Vec3 spreadedRot = ApplySpread(DirVector, spellGroup.getSpellProperties().getSpread() + this.getSpread());
         projectile.shoot(spreadedRot.x, spreadedRot.y, spreadedRot.z, this.getSpeed() * spellGroup.getSpellProperties().getSpeedMult(), 0);
         world.addFreshEntity(projectile);
     }

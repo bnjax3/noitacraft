@@ -14,7 +14,7 @@ public class BouncyBallProjectile extends MagicProjectile{
         }
         public BouncyBallProjectile(EntityType<BouncyBallProjectile> entityType, Level world, ProjectileSpell spell) {
             this(entityType, world);
-            Spell = spell;
+            this.spell = spell;
         }
 
         public BouncyBallProjectile(EntityType<BouncyBallProjectile> entityType, double x, double y, double z, Level world, ProjectileSpell spell) {

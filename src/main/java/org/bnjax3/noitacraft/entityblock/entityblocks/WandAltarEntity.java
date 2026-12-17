@@ -11,6 +11,7 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 import org.bnjax3.noitacraft.item.SpellItem;
 import org.bnjax3.noitacraft.registry.EntityBlocks;
 import org.bnjax3.noitacraft.item.WandItem;
+import org.bnjax3.noitacraft.registry.Items;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -90,15 +91,13 @@ public class WandAltarEntity extends BlockEntity {
     private void clearSpellSlots(int x){
         assert this.level != null;
         for (int i = 1; i <= x; i++){
-            itemStackHandler.setStackInSlot(i,ItemStack.EMPTY);
+            itemStackHandler.setStackInSlot(i, ItemStack.EMPTY);
         }
     }
 
     private void fillSpellSlots(SpellItem[] spellItems){
         for (int i = 0; i < spellItems.length;i++){
-            if (spellItems[i] != null){
-                itemStackHandler.setStackInSlot(i + 1, new ItemStack(spellItems[i]));
-            }
+            if (spellItems[i] != Items.EMPTY.get()) itemStackHandler.setStackInSlot(i + 1, new ItemStack(spellItems[i]));
         }
     }
 
@@ -116,7 +115,7 @@ public class WandAltarEntity extends BlockEntity {
             if (item instanceof SpellItem){
                 newSpellItems[i - 1] = (SpellItem) item;
             } else {
-                newSpellItems[i - 1] = null;
+                newSpellItems[i - 1] = Items.EMPTY.get();
             }
         }
         ((WandItem) wandStack.getItem()).setSpellItems(wandStack, newSpellItems);

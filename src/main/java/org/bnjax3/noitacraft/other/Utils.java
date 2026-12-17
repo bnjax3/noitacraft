@@ -11,6 +11,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import org.bnjax3.noitacraft.Noitacraft;
 import org.bnjax3.noitacraft.item.SpellItem;
+import org.bnjax3.noitacraft.registry.Items;
 
 public abstract class Utils {
     // shit name i know
@@ -61,11 +62,7 @@ public abstract class Utils {
         ListTag list = new ListTag();
 
         for (SpellItem spellItem : spellItems) {
-            if (spellItem != null) {
-                list.add(StringTag.valueOf(spellItem.spell.name));
-            } else {
-                list.add(StringTag.valueOf("null"));
-            }
+            list.add(StringTag.valueOf(spellItem.spell.name));
         }
 
         nbt.put("SpellItems", list);
@@ -81,7 +78,7 @@ public abstract class Utils {
             if (item instanceof SpellItem spellItem) {
                 spellItems[i] = spellItem;
             } else {
-                spellItems[i] = null;
+                spellItems[i] = Items.EMPTY.get();
             }
         }
         return spellItems;

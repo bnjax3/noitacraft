@@ -4,10 +4,12 @@ package org.bnjax3.noitacraft.wand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.bnjax3.noitacraft.other.Debug;
 import org.bnjax3.noitacraft.spell.main_classes.*;
 
 import java.util.ArrayList;
 
+@SuppressWarnings("unused")
 public class SpellGroup {
     public ArrayList<Spell> Spells;
     private SpellProperties spellProperties;
@@ -34,6 +36,7 @@ public class SpellGroup {
             spell.Modify(this);
         }
         for (Spell spell : Spells){
+            Debug.print("Clases en spellgroup : " + spell.getClass().getName());
             if (spell instanceof ProjectileSpell && castByHand) {
                 spell.Cast(this, entity, world,
                     // i think viewvector is always unit so it works this way
@@ -51,13 +54,13 @@ public class SpellGroup {
     public int AmountOfSpells(){
             int count = 0;
             for (Spell spell : this.Spells){
-                if (spell != null){
+                if (spell != Spell.EMPTY){
                     count++;
                     if (spell.hasPayload()){
                         if (spell instanceof LoadedTimerSpell){
-                            count += ((LoadedTimerSpell) spell).payload.AmountOfSpells();
-                        } else if (spell instanceof LoadedTriggerSpell) {
-                            count += ((LoadedTriggerSpell) spell).payload.AmountOfSpells();
+                            count += ((LoadedTimerSpell<?>) spell).payload.AmountOfSpells();
+                        } else {
+                            count += ((LoadedTriggerSpell<?>) spell).payload.AmountOfSpells();
                         }
                     }
                 }
@@ -78,7 +81,7 @@ public class SpellGroup {
 
     public boolean isEmpty() {
         for (Spell spell : Spells){
-            if (spell != null){
+            if (spell != Spell.EMPTY){
                 return false;
             }
         }

@@ -37,7 +37,6 @@ public class Wand {
 
     public void Cast(Level level, Player player, SpellGroup[] spellGroups, int groupIndex){
         spellGroups[groupIndex].Cast(player, level, player.getEyePosition(0), player.getViewVector(0), true);
-
     }
 
     @SuppressWarnings("CommentedOutCode")
@@ -66,37 +65,34 @@ public class Wand {
                     }
                 }
                 Spell spell = spells[index];
-                if (spell != null) {
-                    // its probably this thats breaking everything
-                    // fixed
-                    if (groupAlreadyContains(spellGroupHash, index)) {
-                        // System.out.println("reached end of wand");
-                        reachedEndOfWand = true;
-                        break;
-                    }
-                    if (spell.CountsToCast()) {
-                        // System.out.println("spells to draw : " + spellsToDraw);
-                        spellsToDraw--;
+                // its probably this thats breaking everything
+                // fixed
+                if (groupAlreadyContains(spellGroupHash, index)) {
+                    // System.out.println("reached end of wand");
+                    reachedEndOfWand = true;
+                    break;
+                }
+                if (spell.CountsToCast()) {
+                    // System.out.println("spells to draw : " + spellsToDraw);
+                    spellsToDraw--;
 
+                    // Debug.print("Spell : " + spell);
+                    // Debug.print("grabs payload: " + spell.grabsPayload());
+                    if (spell instanceof MulticastSpell) {
+                        spellsToDraw += ((MulticastSpell) spell).getDraws();
 
-                        if (spell instanceof MulticastSpell) {
-                            spellsToDraw += ((MulticastSpell) spell).getDraws();
-
-                        } else if (spell instanceof PayloadSpell) {
-                            SpellGroup payload = getTriggerPayload(spells, index + 1, ((PayloadSpell) spell).count, index);
-                            // System.out.println("---------- We're outside the trigger of index " + index + " --------------");
-                            if (spell instanceof TriggerSpell){
-                                spell = new LoadedTriggerSpell((TriggerSpell) spell, payload);
-                            } else if (spell instanceof TimerSpell){
-                                spell = new LoadedTimerSpell((TimerSpell) spell, payload);
-                            }
-                            if (payload != null) {
-                                // System.out.println(payload.Spells);
-                                // esto se saltearia los hechizos que hayan sido anadidos a la payload del trigger o timer
-                                // (pero crashea a la re bosta)
-                                index += payload.AmountOfSpells();
-                            }
+                    } else if (spell.grabsPayload()) {
+                        SpellGroup payload = getTriggerPayload(spells, index + 1, ((TriggerSpell) spell).count, index);
+                        // System.out.println("---------- We're outside the trigger of index " + index + " --------------");
+                        if (spell instanceof TimerSpell){
+                            spell = new LoadedTimerSpell<>((TimerSpell) spell, payload);
+                        } else {
+                            spell = new LoadedTriggerSpell<>((TriggerSpell) spell, payload);
                         }
+                        // System.out.println(payload.Spells);
+                        // esto se saltearia los hechizos que hayan sido anadidos a la payload del trigger o timer
+                        // (pero crashea a la re bosta)
+                        index += payload.AmountOfSpells();
                     }
                     spellGroupHash.put(index,spell);
                 }
@@ -138,30 +134,27 @@ public class Wand {
                 if (!payloadGroupHash.isEmpty()){
                     return new SpellGroup(new ArrayList<>(payloadGroupHash.values()), this);
                 } else {
-                    return null;
+                    return SpellGroup.EMPTY;
                 }
             }
             Spell spell = spells[index];
-            if (spell != null) {
-                // its probably this thats breaking everything
-                // fixed
-                if (spell.CountsToCast()) {
-                    // System.out.println("spells to draw : " + spellsToDraw);
-                    spellsToDraw--;
+            // its probably this thats breaking everything
+            // fixed
+            if (spell.CountsToCast()) {
+                // System.out.println("spells to draw : " + spellsToDraw);
+                spellsToDraw--;
 
-                    if (spell instanceof MulticastSpell) {
-                        spellsToDraw += ((MulticastSpell) spell).getDraws();
+                if (spell instanceof MulticastSpell) {
+                    spellsToDraw += ((MulticastSpell) spell).getDraws();
 
-                    } else if (spell instanceof PayloadSpell) {
-                        SpellGroup payload = getTriggerPayload(spells, index + 1, ((PayloadSpell) spell).count, parentTriggerIndex);
-                        if (spell instanceof TriggerSpell){
-                            spell = new LoadedTriggerSpell((TriggerSpell) spell, payload);
-                        } else if (spell instanceof TimerSpell){
-                            spell = new LoadedTimerSpell((TimerSpell) spell, payload);
-                        }
-
-                        // if (payload == null) System.out.println("Payload is checked as null for spell index " + index);
+                } else if (spell.grabsPayload()) {
+                    SpellGroup payload = getTriggerPayload(spells, index + 1, ((TriggerSpell) spell).count, parentTriggerIndex);
+                    if (spell instanceof TimerSpell){
+                        spell = new LoadedTimerSpell<>((TimerSpell) spell, payload);
+                    }  else {
+                        spell = new LoadedTriggerSpell<>((TriggerSpell) spell, payload);
                     }
+                    // if (payload == null) System.out.println("Payload is checked as null for spell index " + index);
                 }
                 payloadGroupHash.put(index, spell);
             }
@@ -186,9 +179,7 @@ public class Wand {
         double toReturn = RechargeTime;
         // System.out.println(Arrays.toString(spellItems));
         for (SpellItem spellItem : spellItems){
-            if (spellItem != null){
-                toReturn += spellItem.spell.getRechargeTime();
-            }
+            toReturn += spellItem.spell.getRechargeTime();
         }
         // System.out.println(toReturn);
         return toReturn;

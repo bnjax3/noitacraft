@@ -2,23 +2,27 @@ package org.bnjax3.noitacraft.entity.projectiles;
 
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-import org.bnjax3.noitacraft.other.Debug;
 import org.bnjax3.noitacraft.spell.projectile.MagicProjectile;
+import org.bnjax3.noitacraft.spell.spells.projectiles.LongDistCast;
 
 public class LongDistanceCastProjectile extends MagicProjectile {
-    public LongDistanceCastProjectile(EntityType<? extends MagicProjectile> entityType, Level world) {
-        super(entityType, world);
+
+    public LongDistanceCastProjectile(EntityType<LongDistanceCastProjectile> entityType, Level world) {
+        super(entityType,world);
+    }
+    public LongDistanceCastProjectile(EntityType<LongDistanceCastProjectile> entityType, Level world, LongDistCast spell) {
+        this(entityType, world);
+        this.spell = spell;
+        // para que no se use el metodo de la super que es una cagada
     }
 
     @Override
     public boolean blockCollision() {
-        Debug.print("Called Block Collision for proj");
         return false;
     }
 
     @Override
     public boolean entityCollision() {
-        Debug.print("Called ENtity Collision for proj");
         return false;
     }
 }

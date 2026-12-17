@@ -16,7 +16,7 @@ public class SpellProperties {
     private int bounces = 0;
     private int pierces = 0;
     private boolean fullPiercing = false;
-    private int knockbackBonus;
+    private int knockbackBonus = 0;
 
 
     // public float gravity = 0; // block/tick

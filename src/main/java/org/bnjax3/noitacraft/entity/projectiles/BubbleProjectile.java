@@ -13,7 +13,7 @@ public class BubbleProjectile extends MagicProjectile {
     }
     public BubbleProjectile(EntityType<BubbleProjectile> entityType, Level world, ProjectileSpell spell) {
         this(entityType, world);
-        Spell = spell;
+        this.spell = spell;
         // para que no se use el metodo de la super que es una cagada
     }
 

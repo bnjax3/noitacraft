@@ -27,6 +27,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 import org.bnjax3.noitacraft.other.Debug;
 import org.bnjax3.noitacraft.other.Mather;
+import org.bnjax3.noitacraft.spell.main_classes.IShootableSpell;
 import org.bnjax3.noitacraft.spell.main_classes.ProjectileSpell;
 import org.bnjax3.noitacraft.spell.main_classes.Spell;
 import org.bnjax3.noitacraft.registry.Spells;
@@ -38,9 +39,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-@SuppressWarnings("SuspiciousNameCombination")
-public class MagicProjectile extends Projectile implements IEntityWithComplexSpawn {
-    public ProjectileSpell Spell;
+@SuppressWarnings({"SuspiciousNameCombination", "unused"})
+public class MagicProjectile<T extends IShootableSpell> extends Projectile implements IEntityWithComplexSpawn {
+    public T spell;
     protected static final EntityDataAccessor<Integer> BOUNCES = SynchedEntityData.defineId(MagicProjectile.class, EntityDataSerializers.INT);
     private int lifetimeLeft;
     private float gravity;
@@ -54,26 +55,26 @@ public class MagicProjectile extends Projectile implements IEntityWithComplexSpa
 
     public MagicProjectile(EntityType<? extends MagicProjectile> entityType, Level world){
         super(entityType, world);
-        Spell = Spells.DEFAULT_SPELL;
+        spell = (T) Spells.DEFAULT_SPELL;
         // para que no se use el metodo de la super que es una cagada
         this.setNoGravity(true);
         spellGroup = SpellGroup.EMPTY;
     }
-    public MagicProjectile(EntityType<? extends MagicProjectile> entityType, Level world, ProjectileSpell spell) {
+    public MagicProjectile(EntityType<? extends MagicProjectile> entityType, Level world, @NotNull T spell) {
         this(entityType, world);
-        Spell = spell;
+        this.spell = spell;
     }
 
-    public MagicProjectile(EntityType<? extends MagicProjectile> entityType, double x, double y, double z, Level world, ProjectileSpell spell) {
+    public MagicProjectile(EntityType<? extends MagicProjectile> entityType, double x, double y, double z, Level world, @NotNull T spell) {
         this(entityType, world, spell);
         this.setPos(x,y,z);
     }
-    public MagicProjectile(EntityType<? extends MagicProjectile> entityType, Vec3 vector3d, Level world, ProjectileSpell spell) {
+    public MagicProjectile(EntityType<? extends MagicProjectile> entityType, Vec3 vector3d, Level world, @NotNull T spell) {
         this(entityType, world, spell);
         this.setPos(vector3d.x, vector3d.y, vector3d.z);
     }
 
-    public MagicProjectile(EntityType<? extends MagicProjectile> entityType, LivingEntity shooter, Level world, ProjectileSpell spell) {
+    public MagicProjectile(EntityType<? extends MagicProjectile> entityType, LivingEntity shooter, Level world, @NotNull T spell) {
         this(entityType,shooter.getX(), shooter.getEyeY() - (double)0.1F, shooter.getZ(), world, spell);
         this.setOwner(shooter);
     }
@@ -89,7 +90,6 @@ public class MagicProjectile extends Projectile implements IEntityWithComplexSpa
         Vec3 dMov = this.getDeltaMovement();
         // ====================== FROM ABSTRACTARROW ============================
         if (this.xRotO == 0.0F && this.yRotO == 0.0F) {
-            Debug.print("Corre?");
             double d0 = dMov.horizontalDistance();
             this.setYRot((float)(Mth.atan2(dMov.x, dMov.z) * Mather.RadToDeg));
             this.setXRot((float)(Mth.atan2(dMov.y, d0) * Mather.RadToDeg));
@@ -121,7 +121,9 @@ public class MagicProjectile extends Projectile implements IEntityWithComplexSpa
             EntityHitResult entityHitResult = this.findHitEntity(pos, nextTickPos);
             boolean hitBlockFlag = blockHitResult.getType() != HitResult.Type.MISS && blockCollision();
             boolean hitEntityFlag = entityHitResult != null && entityCollision();
+            Debug.print(Debug.dist(this.level()));
             Debug.print("Hit Results : ", hitBlockFlag, hitEntityFlag);
+            Debug.print("Spell : " + this.spell.getClass().getName());
             if (!hitBlockFlag && !hitEntityFlag){
                 // if both miss break the loop and proceed with the movement
                 moveWithDelta(pos, diff);
@@ -143,7 +145,7 @@ public class MagicProjectile extends Projectile implements IEntityWithComplexSpa
                 // entity case
                 Vec3 hitLoc = entityHitResult.getLocation();
                 this.setPos(hitLoc);
-                if (!Spell.bounceOnEntity(this, entityHitResult) || getBouncesLeft() < 1){
+                if (!spell.bounceOnEntity(this, entityHitResult) || getBouncesLeft() < 1){
                     this.onHitEntity(entityHitResult);
                     break;
                 }
@@ -162,12 +164,12 @@ public class MagicProjectile extends Projectile implements IEntityWithComplexSpa
         this.setDeltaMovement(dMov.x, dMov.y - (double)this.gravity, dMov.z);
 
         this.checkInsideBlocks();
-        Spell.OnProjectileTickUnshared(this);
+        spell.OnProjectileTickUnshared(this);
         doTickFunctionalities();
         // REMOVE IF LIFETIME IS OVER
         if (!level().isClientSide && lifetimeLeft <= 0){
             Player playerEntity = (Player) getOwner();
-            Spell.ExecuteOnDespawn(playerEntity, level(), this);
+            spell.ExecuteOnDespawn(playerEntity, level(), this);
             this.discard();
             return;
         }
@@ -177,9 +179,7 @@ public class MagicProjectile extends Projectile implements IEntityWithComplexSpa
     private void doTickFunctionalities() {
         for (Spell spell : spellGroup.Spells) {
             // System.out.println(spell);
-            if (spell != null) {
-                spell.OnProjectileTick(this);
-            }
+            spell.OnProjectileTick(this);
         }
     }
 
@@ -219,7 +219,7 @@ public class MagicProjectile extends Projectile implements IEntityWithComplexSpa
     @Override
     public void onHitEntity(@NotNull EntityHitResult hitEntity) {
         this.damage(hitEntity);
-        Spell.ExecuteOnHit( this, hitEntity);
+        spell.ExecuteOnHit( this, hitEntity);
         this.discard();
     }
 
@@ -231,8 +231,8 @@ public class MagicProjectile extends Projectile implements IEntityWithComplexSpa
         }
         BlockState blockstate = level().getBlockState(hitBlock.getBlockPos());
         blockstate.onProjectileHit(level(), blockstate, hitBlock, this);
-        Spell.ExecuteOnHit( this, hitBlock);
-        this.setSoundEvent(SoundEvents.ARROW_HIT); // despues se reemplaza
+        spell.ExecuteOnHit( this, hitBlock);
+        // this.setSoundEvent(SoundEvents.ARROW_HIT); // despues se reemplaza
         this.discard();
     }
 
@@ -247,16 +247,13 @@ public class MagicProjectile extends Projectile implements IEntityWithComplexSpa
      * */
     public void setSpellGroup(SpellGroup spellGroup) {
         this.spellGroup = spellGroup;
-        this.lifetimeLeft = Spell.getProjectileLifetime() + spellGroup.getSpellProperties().getLifetime();
-        setBouncesLeft(Spell.getProjectileBounces() + spellGroup.getSpellProperties().getBounces());
-        this.gravity = Spell.getGravity();
-        this.setKnockback(Spell.projectileProperties.getKnockback() + spellGroup.getSpellProperties().getKnockbackBonus());
+        this.lifetimeLeft = spell.getProjectileLifetime() + spellGroup.getSpellProperties().getLifetime();
+        setBouncesLeft(spell.getProjectileBounces() + spellGroup.getSpellProperties().getBounces());
+        this.gravity = spell.getGravity();
+        this.setKnockback(spell.projectileProperties.getKnockback() + spellGroup.getSpellProperties().getKnockbackBonus());
 
-        for (int i = 0; i < spellGroup.Spells.size(); i++){
-            Spell spell = spellGroup.Spells.get(i);
-            if (spell != null){
-                spell.ModifyProjectileOnCast(this);
-            }
+        for (Spell spell : spellGroup.Spells ) {
+            spell.ModifyProjectileOnCast(this);
         }
     }
 
@@ -303,16 +300,16 @@ public class MagicProjectile extends Projectile implements IEntityWithComplexSpa
 
         // todo: A veces el spellgroup es null?
         // puede ser un problema client side?
-        damage = this.Spell.getDamage() + this.spellGroup.getSpellProperties().getDamageBonus();
-        critChance = (this.Spell.getCritChance() + this.spellGroup.getSpellProperties().getCritChanceBonus()) / 100;
-        friendlyFire = this.spellGroup.getSpellProperties().isFriendlyFire() || this.Spell.isFriendlyFire();
+        damage = this.spell.getDamage() + this.spellGroup.getSpellProperties().getDamageBonus();
+        critChance = (this.spell.getCritChance() + this.spellGroup.getSpellProperties().getCritChanceBonus()) / 100;
+        friendlyFire = this.spellGroup.getSpellProperties().isFriendlyFire() || this.spell.isFriendlyFire();
 
         if (crit <= critChance){
             damage *= 5 * Math.max(1,critChance);
         }
 
         // todo: hacer que varios tipos de daño se puedan aplicar a un mismo proyectil...
-        damagesource = this.Spell.getDamageSource(this, owner);
+        damagesource = this.spell.getDamageSource(this, owner);
         if (owner instanceof LivingEntity) {
             ((LivingEntity)owner).setLastHurtMob(entity);
         }
@@ -347,7 +344,6 @@ public class MagicProjectile extends Projectile implements IEntityWithComplexSpa
 
     @Override
     public void shoot(double x, double y, double z, float velocity, float inaccuracy) {
-
         super.shoot(x, y, z, velocity,0);
     }
 
@@ -383,7 +379,7 @@ public class MagicProjectile extends Projectile implements IEntityWithComplexSpa
     }
 
     public int getTicksAlive(){
-        return Spell.getProjectileLifetime() + spellGroup.getSpellProperties().getLifetime() - lifetimeLeft;
+        return spell.getProjectileLifetime() + spellGroup.getSpellProperties().getLifetime() - lifetimeLeft;
     }
 
     public float getKnockback(){
@@ -470,8 +466,6 @@ public class MagicProjectile extends Projectile implements IEntityWithComplexSpa
         buf.writeShort((int) (yaw / 360.0F * 65536.0F));
         buf.writeShort((int) ((pitch + 90.0F) / 180.0F * 65535.0F));
         buf.writeFloat((float) dMov.length());
-        Debug.print("Writing Dmov OG : ", dMov);
-        Debug.print("Writing Dmov Reconstructed : ", Vec3.directionFromRotation(pitch, yaw).scale(dMov.length()));
     }
 
     @Override
@@ -479,8 +473,6 @@ public class MagicProjectile extends Projectile implements IEntityWithComplexSpa
         float yaw = (buf.readShort() & 0xFFFF) * (360.0F / 65536.0F);
         float pitch = (buf.readShort() & 0xFFFF) * (180.0F / 65535.0F) - 90.0F;
         double magnitude = buf.readFloat();
-
-        Debug.print("Reading Dmov : ", Vec3.directionFromRotation(pitch, yaw).scale(magnitude));
         setDeltaMovement(Vec3.directionFromRotation(pitch, yaw).scale(magnitude));
     }
 
