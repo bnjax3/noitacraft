@@ -14,14 +14,12 @@ import org.bnjax3.noitacraft.spell.main_classes.ProjectileSpell;
 import org.bnjax3.noitacraft.spell.projectile.MagicProjectile;
 import org.bnjax3.noitacraft.wand.SpellGroup;
 
+import static org.bnjax3.noitacraft.other.Mather.ApplySpread;
+
 public class BouncyBall extends ProjectileSpell {
 
     public BouncyBall(String name, int manaDrain, DeferredHolder<EntityType<?>, ? extends EntityType<? extends MagicProjectile>> projectileRegistryObject, ProjectileProperties projectileProperties) {
         super(name, manaDrain, projectileRegistryObject, projectileProperties);
-    }
-
-    public BouncyBall setDeathParticle(){
-        return this;
     }
 
     @Override

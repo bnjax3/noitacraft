@@ -16,7 +16,7 @@ public class MulticastSpell extends ModifierSpell{
     }
 
     @Override
-    public boolean CountsToCast() {
+    public boolean CostsDraw() {
         return true;
     }
 

@@ -13,6 +13,8 @@ import org.bnjax3.noitacraft.spell.main_classes.ProjectileSpell;
 import org.bnjax3.noitacraft.spell.projectile.MagicProjectile;
 import org.bnjax3.noitacraft.wand.SpellGroup;
 
+import static org.bnjax3.noitacraft.other.Mather.ApplySpread;
+
 public class SparkBolt extends ProjectileSpell {
     public SparkBolt(String name, DeferredHolder<EntityType<?>, ? extends EntityType<? extends MagicProjectile>> projectileRegistryObject, ProjectileProperties projectileProperties) {
         super(name, projectileRegistryObject, projectileProperties);

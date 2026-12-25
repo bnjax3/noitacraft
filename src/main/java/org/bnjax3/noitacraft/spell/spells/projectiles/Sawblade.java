@@ -13,6 +13,8 @@ import org.bnjax3.noitacraft.spell.main_classes.ProjectileSpell;
 import org.bnjax3.noitacraft.spell.projectile.MagicProjectile;
 import org.bnjax3.noitacraft.wand.SpellGroup;
 
+import static org.bnjax3.noitacraft.other.Mather.ApplySpread;
+
 public class Sawblade extends ProjectileSpell {
     public Sawblade(String name, int manaDrain, DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<SawbladeProjectile>> projectileRegistryObject, ProjectileProperties projectileProperties) {
         super(name, manaDrain, projectileRegistryObject, projectileProperties);

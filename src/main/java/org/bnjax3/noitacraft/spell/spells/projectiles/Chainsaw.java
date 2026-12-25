@@ -12,6 +12,8 @@ import org.bnjax3.noitacraft.spell.main_classes.ProjectileSpell;
 import org.bnjax3.noitacraft.spell.projectile.MagicProjectile;
 import org.bnjax3.noitacraft.wand.SpellGroup;
 
+import static org.bnjax3.noitacraft.other.Mather.ApplySpread;
+
 public class Chainsaw extends ProjectileSpell {
     public Chainsaw(String name, int manaDrain, DeferredHolder<EntityType<?>, ? extends EntityType<? extends MagicProjectile>> projectileRegistryObject,
                     ProjectileProperties projectileProperties) {

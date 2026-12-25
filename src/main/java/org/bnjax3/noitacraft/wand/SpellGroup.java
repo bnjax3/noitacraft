@@ -11,38 +11,40 @@ import java.util.ArrayList;
 
 @SuppressWarnings("unused")
 public class SpellGroup {
-    public ArrayList<Spell> Spells;
+    public ArrayList<Shot> shots;
     private SpellProperties spellProperties;
     public static final SpellGroup EMPTY = new SpellGroup(new ArrayList<>(), new SpellProperties());
 
-    public SpellGroup(ArrayList<Spell> spells, Wand wand) {
-        Spells = spells;
+    public SpellGroup(ArrayList<Shot> spells, Wand wand) {
+        shots = spells;
         spellProperties = new SpellProperties(wand);
-        for (Spell spell : Spells){
-            spell.Modify(this);
+        for (Shot shot : shots){
+            shot.spell.Modify(this);
         }
     }
 
-    public SpellGroup(ArrayList<Spell> spells, SpellProperties spellProperties) {
-        Spells = spells;
+    public SpellGroup(ArrayList<Shot> spells, SpellProperties spellProperties) {
+        shots = spells;
         this.spellProperties = spellProperties;
-        for (Spell spell : Spells){
-            spell.Modify(this);
+        for (Shot shot : shots){
+            shot.spell.Modify(this);
         }
     }
 
-    public void Cast(Entity entity, Level world, Vec3 position, Vec3 viewVector, boolean castByHand){
-        for (Spell spell : Spells){
-            spell.Modify(this);
+    public void Cast(Entity entity, Level world, Vec3 position, Vec3 dir, boolean castByHand){
+        // listen and learn; a schizofrenic is talking
+        for (Shot shot : shots){
+            shot.spell.Modify(this);
         }
-        for (Spell spell : Spells){
-            Debug.print("Clases en spellgroup : " + spell.getClass().getName());
-            if (spell instanceof ProjectileSpell && castByHand) {
-                spell.Cast(this, entity, world,
-                    // i think viewvector is always unit so it works this way
-                    position.add(viewVector.scale(((ProjectileSpell) spell).getDistPlayerFactor())), viewVector);
+        for (Shot shot : shots){
+            Debug.print("Clases en spellgroup : " + shot.spell.getClass().getName() + " from " + shot.spell.name + " payload " + shot.hasPayload());
+            if (shot.spell instanceof ProjectileSpell && castByHand) {
+                position = position.add(dir.scale(((ProjectileSpell) shot.spell).getDistPlayerFactor()));
+            }
+            if (shot.spell.grabsPayload()) {
+                ((ProjectileSpell) shot.spell).Cast(this, entity, world, position, dir, shot.getPayload());
             } else {
-                spell.Cast(this, entity, world, position, viewVector);
+                shot.spell.Cast(this, entity, world, position, dir);
             }
         }
     }
@@ -53,16 +55,10 @@ public class SpellGroup {
 
     public int AmountOfSpells(){
             int count = 0;
-            for (Spell spell : this.Spells){
-                if (spell != Spell.EMPTY){
+            for (Shot shot : this.shots){
+                if (shot.spell != Spell.EMPTY){
                     count++;
-                    if (spell.hasPayload()){
-                        if (spell instanceof LoadedTimerSpell){
-                            count += ((LoadedTimerSpell<?>) spell).payload.AmountOfSpells();
-                        } else {
-                            count += ((LoadedTriggerSpell<?>) spell).payload.AmountOfSpells();
-                        }
-                    }
+                    if (shot.hasPayload()) count += shot.getPayload().AmountOfSpells();
                 }
             }
             return count;
@@ -70,18 +66,13 @@ public class SpellGroup {
 
     @Override
     public String toString() {
-        return "SpellGroup{ " +
-                "Spells =" + Spells +
-                " }";
-    }
-
-    public void append(Spell spell){
-        Spells.add(spell);
+        return shots.toString();
     }
 
     public boolean isEmpty() {
-        for (Spell spell : Spells){
-            if (spell != Spell.EMPTY){
+        // if (this == EMPTY) return true;
+        for (Shot shot : shots){
+            if (shot.spell != Spell.EMPTY){
                 return false;
             }
         }

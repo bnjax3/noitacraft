@@ -1,165 +1,204 @@
 package org.bnjax3.noitacraft.spell.main_classes;
 
-import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.registries.DeferredHolder;
-import org.bnjax3.noitacraft.other.Mather;
+import org.bnjax3.noitacraft.damageSources.DamageSources;
 import org.bnjax3.noitacraft.spell.projectile.MagicProjectile;
 import org.bnjax3.noitacraft.wand.SpellGroup;
-import java.util.Random;
+
+import javax.annotation.Nullable;
+
+import static org.bnjax3.noitacraft.other.Mather.ApplySpread;
 
 @SuppressWarnings("unused")
 public class ProjectileSpell extends Spell {
-    private float distPlayerFactor = 0.5f;
-    public final DeferredHolder<EntityType<?>, ? extends EntityType<? extends MagicProjectile<?>>> projectileRegistryObject;
-    public final ProjectileProperties projectileProperties;
-    public ProjectileSpell(String name, DeferredHolder<EntityType<?>, ? extends EntityType<? extends MagicProjectile<?>>>  projectileRegistryObject, ProjectileProperties projectileProperties) {
+    public final DeferredHolder<EntityType<?>, ? extends EntityType<? extends MagicProjectile>> projectileRegistryObject;
+    public final ProjectileProperties baseStats;
+    public TriggerType triggerType = TriggerType.NONE;
+    public int payloadDraws = 0;
+    public int timerLifetime = 0;
+
+    public ProjectileSpell(String name, DeferredHolder<EntityType<?>, ? extends EntityType<? extends MagicProjectile>>  projectileRegistryObject, ProjectileProperties projectileProperties) {
         super(name);
         this.projectileRegistryObject = projectileRegistryObject;
-        this.projectileProperties = projectileProperties;
+        this.baseStats = projectileProperties;
     }
-    public ProjectileSpell(String name, int manaDrain, DeferredHolder<EntityType<?>, ? extends EntityType<? extends MagicProjectile<?>>>  projectileRegistryObject, ProjectileProperties projectileProperties) {
+
+    public ProjectileSpell(String name, ProjectileSpell projectileSpell){
+        super(name, projectileSpell.properties);
+        this.projectileRegistryObject = projectileSpell.projectileRegistryObject;
+        this.baseStats = projectileSpell.baseStats;
+    }
+
+    public ProjectileSpell(String name, int manaDrain, DeferredHolder<EntityType<?>, ? extends EntityType<? extends MagicProjectile>> projectileRegistryObject, ProjectileProperties projectileProperties) {
         super(name, manaDrain);
         this.projectileRegistryObject = projectileRegistryObject;
-        this.projectileProperties = projectileProperties;
+        this.baseStats = projectileProperties;
+    }
+
+    public ProjectileSpell setTrigger(int payloadDraws){
+        this.payloadDraws = payloadDraws;
+        this.triggerType = TriggerType.TRIGGER;
+        return this;
+    }
+
+    public ProjectileSpell setTimer(int payloadDraws, int timerLifetime){
+        this.payloadDraws = payloadDraws;
+        this.triggerType = TriggerType.TIMER;
+        return this;
+    }
+
+    public ProjectileSpell setExpiration(int payloadDraws){
+        this.payloadDraws = payloadDraws;
+        this.triggerType = TriggerType.EXPIRATION;
+        return this;
+    }
+
+    public void Cast(SpellGroup spellGroup, Entity entity, Level world, Vec3 position, Vec3 rotation, SpellGroup payload){
+        ExecuteBeforeCast(spellGroup, entity, world, position, rotation);
+        ExecuteOnCast(spellGroup, entity, world, position, rotation, payload);
+        ExecuteAfterCast(spellGroup, entity, world, position, rotation);
     }
 
     @Override
-    public boolean CountsToCast() {
-        return true;
+    public void Cast(SpellGroup spellGroup, Entity entity, Level world, Vec3 position, Vec3 rotation) {
+        this.Cast(spellGroup, entity, world, position, rotation, SpellGroup.EMPTY);
     }
 
-    @Override
-    public void ExecuteOnCast(SpellGroup spellGroup, Entity entity, Level world, Vec3 position, Vec3 rotation) {
-        Shoot(spellGroup, entity, world, position, rotation);
+    public void ExecuteOnCast(SpellGroup spellGroup, Entity entity, Level world, Vec3 position, Vec3 rotation, SpellGroup payload) {
+        Shoot(spellGroup, entity, world, position, rotation, payload);
+    }
+
+    public void Shoot(SpellGroup group, Entity owner, Level world, Vec3 position, Vec3 dir) {
+        this.Shoot(group, owner, world, position, dir, SpellGroup.EMPTY);
+    }
+
+    public void Shoot(SpellGroup group, Entity owner, Level level, Vec3 position, Vec3 dir, SpellGroup payload) {
+        MagicProjectile projectile = projectileRegistryObject.get().create(level);
+        if (projectile == null) return;
+        projectile.spell = this;
+        projectile.setPos(position);
+        projectile.setSpellGroup(group);
+        projectile.setOwner(owner);
+        if (payload != SpellGroup.EMPTY) projectile.setPayload(payload);
+        Vec3 spread = ApplySpread(dir, group.getSpellProperties().getSpread() + getSpread());
+        projectile.shoot(spread.x, spread.y, spread.z, getSpeed() * group.getSpellProperties().getSpeedMult(), 0);
+        level.addFreshEntity(projectile);
+    }
+
+    public void ExecuteOnHit(MagicProjectile magicProjectile, HitResult rayTraceResult){
+        if (rayTraceResult instanceof BlockHitResult){
+            magicProjectile.discard();
+        }
     }
 
     /**
-     * This must be implemented by ALL projectile spells with their own unique EntityType that is a child of MagicProjectile
+     * this function is executed by only this projectile every tick
      */
-    public void Shoot(SpellGroup spellGroup, Entity owner, Level world, Vec3 position, Vec3 DirVector){
-        /*
-        if (world.isClientSide) {
-            return;
-        }
-        MagicProjectile projectile = new MagicProjectile(projectileRegistryObject.get(), position, world, this);
-        projectile.setSpellGroup(spellGroup);
-        projectile.setOwner(owner);
-        Vec3 spreadedRot = applySpread(DirVector, spellGroup.getSpellProperties().getSpread() + this.getSpread());
-        projectile.shoot(spreadedRot.x, spreadedRot.y, spreadedRot.z, this.getSpeed() * spellGroup.getSpellProperties().getSpeedMult(), 0);
-        world.addFreshEntity(projectile);
-         */
+    public void OnProjectileTickUnshared(MagicProjectile projectile) {
     }
 
-    public static Vec3 ApplySpread(Vec3 dir, float spread){
-        // dir vector is guaranteed to be unit i think
-        if (spread <= 0) {
-            return dir;
-        }
-        float radSpread = (float) (Math.max(spread, 0) * Mather.DegToRad);
-        // la idea es pensar un circulo aleatorio donde radSpread es el radio que va a ser multiplicado por un numero de 0 a 1
-        // y el angulo va a ir de 0 a 2pi
-        float a = Mather.RANDOM.nextFloat() * Mth.TWO_PI;
-        // maldita trigonometria no entiendo ni mrd
-        // la idea es hacer un cono de diametro spread
-        float cosTheta = 1.0F - Mather.RANDOM.nextFloat() * (1.0F - Mth.cos(spread / 2f * Mth.DEG_TO_RAD));
-        float sinTheta = Mth.sqrt(1.0F - cosTheta * cosTheta);
+    // "me costo tanto pensar y escribir esto que no lo quiero borrar"
+    // amar es dejar ir
 
-        // el ternario es por el caso muuuuy improbable de que sean paralelos los cross product y de 0
-        // y se cague encima el juego (hairy ball teorem strikes again?) : no
-        Vec3 right = dir.cross(Math.abs(dir.y) > 0.99f ? new Vec3(0, 0, 1) : new Vec3(0, 1, 0)).normalize();
-        Vec3 up = right.cross(dir).normalize();
 
-        return dir.scale(cosTheta)
-            .add(right.scale(sinTheta * Mth.cos(a)))
-            .add(up.scale(sinTheta * Mth.sin(a))).normalize();
+    @Override
+    public boolean grabsPayload() {
+        return this.triggerType != TriggerType.NONE;
     }
-
-    private Vec3 gaussianSpread(Vec3 dir, float spread){
-        float radSpread = (float) (Math.max(spread, 0) * Mather.DegToRad);
-        Random random = new Random();
-        double theta = Mather.atan2(dir.y, dir.x) + Math.clamp(random.nextGaussian() * 0.4D, -1, 1) * radSpread;
-        double phi = Math.acos(dir.z) + Math.clamp(random.nextGaussian() * 0.4D, -1, 1) * radSpread;
-        phi = Math.min(Math.PI, phi);
-        return new Vec3(Math.sin(phi) * Math.cos(theta), Math.sin(phi) * Math.sin(theta), Math.cos(phi));
-    }
-
-
 
     public float getSpeed() {
-        return this.projectileProperties.getSpeed();
+        return this.baseStats.getSpeed();
     }
 
     public Spell setSpeed(float speed) {
-        this.projectileProperties.setSpeed(speed);
+        this.baseStats.setSpeed(speed);
         return this;
     }
 
     public float getCritChance() {
-        return this.projectileProperties.getCritChance();
+        return this.baseStats.getCritChance();
     }
 
     public Spell setCritChance(float critChance) {
-        this.projectileProperties.setCritChance(critChance);
+        this.baseStats.setCritChance(critChance);
         return this;
     }
 
     public float getDamage() {
-        return this.projectileProperties.getDamage();
+        return this.baseStats.getDamage();
     }
 
     public Spell setDamage(float damage) {
-        this.projectileProperties.setDamage(damage);
+        this.baseStats.setDamage(damage);
         return this;
     }
 
     public int getProjectileLifetime() {
-        return this.projectileProperties.getLifetime();
+        return this.baseStats.getLifetime();
     }
 
     public Spell setProjectileLifetime(int lifetime) {
-        this.projectileProperties.setLifetime(lifetime);
+        this.baseStats.setLifetime(lifetime);
         return this;
     }
 
     public boolean isFriendlyFire() {
-        return this.projectileProperties.isFriendlyFire();
+        return this.baseStats.isFriendlyFire();
     }
 
     public Spell setFriendlyFire(boolean friendlyFire) {
-        this.projectileProperties.setFriendlyFire(friendlyFire);
+        this.baseStats.setFriendlyFire(friendlyFire);
         return this;
     }
 
     public int getProjectileBounces() {
-        return this.projectileProperties.getBounces();
+        return this.baseStats.getBounces();
     }
 
     public Spell setProjectileBounces(int bounces) {
-        this.projectileProperties.setBounces(bounces);
+        this.baseStats.setBounces(bounces);
         return this;
     }
 
     public float getGravity() {
-        return this.projectileProperties.getGravity();
+        return this.baseStats.getGravity();
     }
 
     public Spell setGravity(float gravity) {
-        this.projectileProperties.setGravity(gravity);
+        this.baseStats.setGravity(gravity);
         return this;
     }
 
     public float getDistPlayerFactor() {
-        return distPlayerFactor;
+        return baseStats.getDistPlayerFactor();
     }
 
     public ProjectileSpell setDistPlayerFactor(float distPlayerFactor) {
-        this.distPlayerFactor = distPlayerFactor;
+        baseStats.setDistPlayerFactor(distPlayerFactor);
         return this;
     }
 
+    @Override
+    public boolean CostsDraw() {
+        return true;
+    }
+
+    /**
+     * Sets the flag for if the projectile should bounce if it hits an entity
+     * */
+    public boolean bounceOnEntity(MagicProjectile projectile, HitResult hitResult){
+        return true;
+    }
+
+    public DamageSource getDamageSource(MagicProjectile projectile, @Nullable Entity owner){
+        return DamageSources.genericSpell(projectile, owner);
+    }
 }
 

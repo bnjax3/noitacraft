@@ -18,17 +18,18 @@ public class Spells {
     (dmg noita / 5 = dmg mc)
 
      */
-    public static final ProjectileSpell SPARK_BOLT = (ProjectileSpell) new SparkBolt("spark_bolt",5, Entities.SPARK_BOLT_PROJECTILE, new ProjectileProperties(0.6f)
-            .setCritChance(5)
-            .setSpeed(1.5f)
-            .setGravity(0.025f)
-            .setLifetime(20).setKnockback(1)
+    public static final ProjectileSpell SPARK_BOLT = (ProjectileSpell) new SparkBolt("spark_bolt",5, Entities.SPARK_BOLT_PROJECTILE, new ProjectileProperties()
+        .setDamage(0.6f)
+        .setCritChance(5)
+        .setSpeed(1.5f)
+        .setGravity(0.025f)
+        .setLifetime(20).setKnockback(1)
     ).setDistPlayerFactor(0.15f).setCastDelay(0.05f).setSpread(-1);
-    public static final TriggerSpell SPARK_BOLT_TRIGGER = (TriggerSpell) new TriggerSpell(SPARK_BOLT).setManaDrain(10);
-    public static final TimerSpell SPARK_BOLT_TIMER = (TimerSpell) new TimerSpell(SPARK_BOLT, 10).setManaDrain(10); // ahora si
+    public static final ProjectileSpell SPARK_BOLT_TRIGGER = (ProjectileSpell) new ProjectileSpell("spark_bolt_trigger", SPARK_BOLT).setTrigger(1).setManaDrain(10);
+    public static final ProjectileSpell SPARK_BOLT_TIMER = (ProjectileSpell) new ProjectileSpell("spark_bolt_timer", SPARK_BOLT).setTimer(1, 10).setManaDrain(10); // ahora si
 
     // porque sino /summon a cualquier proyectil crashea a la re bosta
-    public static final ProjectileSpell DEFAULT_SPELL = new SparkBolt("default_spell",5, Entities.SPARK_BOLT_PROJECTILE, new ProjectileProperties(3));
+    public static final ProjectileSpell DEFAULT_SPELL = new SparkBolt("default_spell",5, Entities.SPARK_BOLT_PROJECTILE, new ProjectileProperties().setDamage(0.6f));
 
     public static final ProjectileSpell BOUNCING_BURST = (ProjectileSpell) new BouncyBall("bouncing_burst",5, Entities.BOUNCING_BURST_PROJECTILE,
             new ProjectileProperties().setDamage((float)3/5).setGravity(0.025f).setSpeed(1.15f)
@@ -49,16 +50,20 @@ public class Spells {
     public static final ProjectileSpell BUBBLE = (ProjectileSpell) new Bubble("bubble",5, Entities.BUBBLE_PROJECTILE,
             new ProjectileProperties().setSpeed(0.5f).setGravity(0).setBounces(20).setLifetime(200/6).setDamage(1)
     ).setSpread(23).setCastDelay(-0.08f);
-    public static final TriggerSpell BUBBLE_TRIGGER = (TriggerSpell) new TriggerSpell(BUBBLE).setManaDrain(16);
+
+    public static final ProjectileSpell BUBBLE_TRIGGER = (ProjectileSpell) new ProjectileSpell("bubble_trigger", BUBBLE
+    ).setTrigger(1).setManaDrain(16);
 
     public static final ProjectileSpell SPITTER_BOLT = (ProjectileSpell) new Spitter("spitter_bolt",5, Entities.SPITTER_PROJECTILE,
-            new ProjectileProperties().setLifetime(54/6).setSpeed(1.2f).setBounces(10).setGravity(0.01f).setDamage(1.5f))
-            .setCastDelay(-0.02f).setSpread(6);
-    public static final TimerSpell SPITTER_BOLT_TIMER = (TimerSpell) new TimerSpell(SPITTER_BOLT, 14).setManaDrain(16);
+        new ProjectileProperties().setLifetime(9).setSpeed(1.2f).setBounces(10).setGravity(0.01f).setDamage(1.5f)
+    ).setCastDelay(-0.02f).setSpread(6);
 
-    public static final TriggerSpell HOLLOW_EGG = (TriggerSpell) new HollowEgg(
-        new ProjectileSpell("hollow_egg", Entities.EGG_PROJECTILE, new ProjectileProperties().setSpeed(0.75f).setGravity(0.3f).setDamage(1)), 1
-    ).setCastDelay(-0.2f).setManaDrain(30);
+    public static final ProjectileSpell SPITTER_BOLT_TIMER = (ProjectileSpell) new ProjectileSpell("spitter_bolt_timer", SPITTER_BOLT
+    ).setTimer(1, 14).setManaDrain(16);
+
+    public static final HollowEgg HOLLOW_EGG = (HollowEgg) new HollowEgg("holllow_egg", Entities.EGG_PROJECTILE,
+        new ProjectileProperties()
+    ).setTrigger(1).setManaDrain(30).setCastDelay(-0.2f);
 
     public static final MulticastSpell DOUBLE_CAST = new MulticastSpell("double_cast",0,2);
     public static final MulticastSpell TRIPLE_CAST = new MulticastSpell("triple_cast",2,3);
@@ -98,9 +103,9 @@ public class Spells {
     public static final ModifierSpell SPREAD_MINUS = new ModifierSpell("reduce_spread", new SpellProperties()
         .setManaDrain(1).setSpread(-60));
 
-    public static final LongDistCast LONG_DISTANCE_CAST = (LongDistCast) new LongDistCast(
-        new ProjectileSpell("long_distance_cast", Entities.LONG_DIST_CAST, new ProjectileProperties().setDamage(0).setLifetime(1).setSpeed(4)).setDistPlayerFactor(0),
-        1, 1).setCastDelay(-0.083f);
+    public static final LongDistCast LONG_DISTANCE_CAST = (LongDistCast) new LongDistCast("long_distance_cast", Entities.LONG_DIST_CAST, new ProjectileProperties()
+        .setDamage(0).setLifetime(1).setSpeed(4)
+    ).setDistPlayerFactor(0).setTimer(1,1).setCastDelay(-0.083f);
 
     /*
     if i ever need to register spell names here

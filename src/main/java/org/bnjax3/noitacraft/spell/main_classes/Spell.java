@@ -34,14 +34,15 @@ public class Spell {
         ExecuteOnCast(spellGroup, entity, world, position, rotation);
         ExecuteAfterCast(spellGroup, entity, world, position, rotation);
     }
+
     public void Modify(SpellGroup spellGroup){
         // applies the properties of this spell to the spell group
         spellGroup.getSpellProperties().Change(this);
     }
-    public boolean CountsToCast(){
+
+    public boolean CostsDraw(){
         return false;
     }
-
 
     public void ExecuteOnCast(SpellGroup spellGroup, Entity entity, Level world, Vec3 position, Vec3 rotation){
 
@@ -69,10 +70,6 @@ public class Spell {
 
     public void ModifyProjectileOnCast(MagicProjectile projectile){
 
-    }
-
-    public boolean grabsPayload(){
-        return false;
     }
 
     public boolean hasPayload() {
@@ -206,4 +203,7 @@ public class Spell {
     }
 
 
+    public boolean grabsPayload() {
+        return false;
+    }
 }

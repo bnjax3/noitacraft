@@ -24,6 +24,7 @@ public class SpellProperties {
         castDelay = wand.CastDelay;
         spread = wand.Spread;
     }
+
     public SpellProperties(){
 
     }

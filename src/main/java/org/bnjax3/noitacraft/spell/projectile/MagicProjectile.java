@@ -10,7 +10,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -27,10 +26,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 import org.bnjax3.noitacraft.other.Debug;
 import org.bnjax3.noitacraft.other.Mather;
-import org.bnjax3.noitacraft.spell.main_classes.IShootableSpell;
 import org.bnjax3.noitacraft.spell.main_classes.ProjectileSpell;
-import org.bnjax3.noitacraft.spell.main_classes.Spell;
+import org.bnjax3.noitacraft.spell.main_classes.Shot;
 import org.bnjax3.noitacraft.registry.Spells;
+import org.bnjax3.noitacraft.spell.main_classes.TriggerType;
 import org.bnjax3.noitacraft.wand.SpellGroup;
 import org.jetbrains.annotations.NotNull;
 
@@ -40,41 +39,43 @@ import java.util.Optional;
 import java.util.UUID;
 
 @SuppressWarnings({"SuspiciousNameCombination", "unused"})
-public class MagicProjectile<T extends IShootableSpell> extends Projectile implements IEntityWithComplexSpawn {
-    public T spell;
+public class MagicProjectile extends Projectile implements IEntityWithComplexSpawn {
+    public ProjectileSpell spell;
     protected static final EntityDataAccessor<Integer> BOUNCES = SynchedEntityData.defineId(MagicProjectile.class, EntityDataSerializers.INT);
+    private int timerLifetime = 0;
     private int lifetimeLeft;
     private float gravity;
     private float waterInertia;
     private float knockback;
     private SoundEvent soundEvent;
     public final float aabbInflateFactor = 0.3f;
-    @Nullable
-    private List<UUID> piercingIgnore;
+
+    private SpellGroup payload = SpellGroup.EMPTY;
+    @Nullable private List<UUID> piercingIgnore;
     public @NotNull SpellGroup spellGroup;
 
     public MagicProjectile(EntityType<? extends MagicProjectile> entityType, Level world){
         super(entityType, world);
-        spell = (T) Spells.DEFAULT_SPELL;
-        // para que no se use el metodo de la super que es una cagada
         this.setNoGravity(true);
+        spell = Spells.DEFAULT_SPELL;
         spellGroup = SpellGroup.EMPTY;
     }
-    public MagicProjectile(EntityType<? extends MagicProjectile> entityType, Level world, @NotNull T spell) {
+    public MagicProjectile(EntityType<? extends MagicProjectile> entityType, Level world, @NotNull ProjectileSpell spell) {
         this(entityType, world);
+        if (spell.triggerType == TriggerType.TIMER) this.timerLifetime = spell.timerLifetime;
         this.spell = spell;
     }
 
-    public MagicProjectile(EntityType<? extends MagicProjectile> entityType, double x, double y, double z, Level world, @NotNull T spell) {
+    public MagicProjectile(EntityType<? extends MagicProjectile> entityType, double x, double y, double z, Level world, @NotNull ProjectileSpell spell) {
         this(entityType, world, spell);
         this.setPos(x,y,z);
     }
-    public MagicProjectile(EntityType<? extends MagicProjectile> entityType, Vec3 vector3d, Level world, @NotNull T spell) {
+    public MagicProjectile(EntityType<? extends MagicProjectile> entityType, Vec3 vector3d, Level world, @NotNull ProjectileSpell spell) {
         this(entityType, world, spell);
         this.setPos(vector3d.x, vector3d.y, vector3d.z);
     }
 
-    public MagicProjectile(EntityType<? extends MagicProjectile> entityType, LivingEntity shooter, Level world, @NotNull T spell) {
+    public MagicProjectile(EntityType<? extends MagicProjectile> entityType, LivingEntity shooter, Level world, @NotNull ProjectileSpell spell) {
         this(entityType,shooter.getX(), shooter.getEyeY() - (double)0.1F, shooter.getZ(), world, spell);
         this.setOwner(shooter);
     }
@@ -123,7 +124,7 @@ public class MagicProjectile<T extends IShootableSpell> extends Projectile imple
             boolean hitEntityFlag = entityHitResult != null && entityCollision();
             Debug.print(Debug.dist(this.level()));
             Debug.print("Hit Results : ", hitBlockFlag, hitEntityFlag);
-            Debug.print("Spell : " + this.spell.getClass().getName());
+            Debug.print("Spell : " + this.spell.getClass().getName() + " from " + this.spell.name);
             if (!hitBlockFlag && !hitEntityFlag){
                 // if both miss break the loop and proceed with the movement
                 moveWithDelta(pos, diff);
@@ -169,17 +170,30 @@ public class MagicProjectile<T extends IShootableSpell> extends Projectile imple
         // REMOVE IF LIFETIME IS OVER
         if (!level().isClientSide && lifetimeLeft <= 0){
             Player playerEntity = (Player) getOwner();
-            spell.ExecuteOnDespawn(playerEntity, level(), this);
+            ExecuteOnDespawn(playerEntity, level());
             this.discard();
             return;
+        }
+        if (spell.triggerType == TriggerType.TIMER && !level().isClientSide && timerLifetime == 0 && !payload.isEmpty()){
+            payload.Cast(this.getOwner(), this.level(), this.position(), this.getDeltaMovement().normalize());
+        } else {
+            timerLifetime--;
         }
         lifetimeLeft--;
     }
 
+    private void ExecuteOnDespawn(Player playerEntity, Level level) {
+        spell.ExecuteOnDespawn(playerEntity, level, this);
+        if (spell.triggerType == TriggerType.EXPIRATION){
+            payload.Cast(this.getOwner(), level, this.position(), this.getDeltaMovement().normalize());
+            payload = SpellGroup.EMPTY;
+        }
+    }
+
     private void doTickFunctionalities() {
-        for (Spell spell : spellGroup.Spells) {
+        for (Shot shot : spellGroup.shots) {
             // System.out.println(spell);
-            spell.OnProjectileTick(this);
+            shot.spell.OnProjectileTick(this);
         }
     }
 
@@ -220,6 +234,11 @@ public class MagicProjectile<T extends IShootableSpell> extends Projectile imple
     public void onHitEntity(@NotNull EntityHitResult hitEntity) {
         this.damage(hitEntity);
         spell.ExecuteOnHit( this, hitEntity);
+        if ((spell.triggerType == TriggerType.TRIGGER || spell.triggerType == TriggerType.TIMER) && payload != SpellGroup.EMPTY){
+            Vec3 nDmov = this.getDeltaMovement().normalize();
+            payload.Cast(this.getOwner(), this.level(), hitEntity.getLocation().subtract(nDmov.scale(0.2f)), nDmov);
+            payload = SpellGroup.EMPTY;
+        }
         this.discard();
     }
 
@@ -232,6 +251,12 @@ public class MagicProjectile<T extends IShootableSpell> extends Projectile imple
         BlockState blockstate = level().getBlockState(hitBlock.getBlockPos());
         blockstate.onProjectileHit(level(), blockstate, hitBlock, this);
         spell.ExecuteOnHit( this, hitBlock);
+        if ((spell.triggerType == TriggerType.TRIGGER || spell.triggerType == TriggerType.TIMER) && payload != SpellGroup.EMPTY){
+            bounceAndPoint(hitBlock.getDirection().getNormal());
+            Vec3 nDmov = this.getDeltaMovement().normalize();
+            payload.Cast(this.getOwner(), this.level(), hitBlock.getLocation().add(nDmov.scale(0.2f)), nDmov);
+            payload = SpellGroup.EMPTY;
+        }
         // this.setSoundEvent(SoundEvents.ARROW_HIT); // despues se reemplaza
         this.discard();
     }
@@ -250,9 +275,9 @@ public class MagicProjectile<T extends IShootableSpell> extends Projectile imple
         this.lifetimeLeft = spell.getProjectileLifetime() + spellGroup.getSpellProperties().getLifetime();
         setBouncesLeft(spell.getProjectileBounces() + spellGroup.getSpellProperties().getBounces());
         this.gravity = spell.getGravity();
-        this.setKnockback(spell.projectileProperties.getKnockback() + spellGroup.getSpellProperties().getKnockbackBonus());
+        this.setKnockback(spell.baseStats.getKnockback() + spellGroup.getSpellProperties().getKnockbackBonus());
 
-        for (Spell spell : spellGroup.Spells ) {
+        for (Shot shot : spellGroup.shots) {
             spell.ModifyProjectileOnCast(this);
         }
     }
@@ -483,6 +508,15 @@ public class MagicProjectile<T extends IShootableSpell> extends Projectile imple
     public boolean entityCollision(){
         return true;
     }
+
+    public SpellGroup getPayload() {
+        return payload;
+    }
+
+    public void setPayload(SpellGroup payload) {
+        this.payload = payload;
+    }
+
     // find closest face of collsion box
     // I think the reversing delta movement approach is actually better
     // but this part was so damn complicated to debug and fix that i dont really want to remove it

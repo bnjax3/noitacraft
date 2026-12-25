@@ -1,6 +1,7 @@
 package org.bnjax3.noitacraft.item;
 
 
+import com.ibm.icu.impl.Pair;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -16,24 +17,28 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
+import org.apache.commons.io.IOUtils;
+import org.bnjax3.noitacraft.other.Debug;
 import org.bnjax3.noitacraft.other.Mather;
 import org.bnjax3.noitacraft.other.Utils;
 import org.bnjax3.noitacraft.registry.Items;
 import org.bnjax3.noitacraft.registry.MobEffects;
+import org.bnjax3.noitacraft.spell.main_classes.MulticastSpell;
+import org.bnjax3.noitacraft.spell.main_classes.ProjectileSpell;
+import org.bnjax3.noitacraft.spell.main_classes.Shot;
 import org.bnjax3.noitacraft.spell.main_classes.Spell;
 import org.bnjax3.noitacraft.wand.SpellGroup;
+import org.bnjax3.noitacraft.wand.SpellParser;
 import org.bnjax3.noitacraft.wand.Wand;
-import org.checkerframework.checker.units.qual.A;
 import org.jetbrains.annotations.NotNull;
 
+import java.io.*;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 public class WandItem extends Item {
-
     public final Wand wand;
-    // public SpellItem[] spellItems;
 
     public WandItem(Wand wand) {
         super(new Item.Properties().stacksTo(1));
@@ -74,20 +79,13 @@ public class WandItem extends Item {
         if (level.isClientSide || getCastDelay(stack) > 0 || getRechargeTime(stack) > 0) return;
         SpellItem[] spellItems = getSpellItems(stack);
         ArrayList<Spell> spells = new ArrayList<>();
-        // initializes spells with the spellItem array (also needs to charge mana for the tick of use bc on inv tick doesnt execute for some reason, now i should add some check to
-        // see if both inv tick and use tick are executing aghhhhhhhh)
-        // Removes all spells that are too expensive or null
-        // if you cant afford anything skip casting (odio a los pobres)
         boolean empty = true;
-        float budget = getMana(stack) + chargeMana(livingEntity);
         int groupIndex = getGroupIndex(stack);
+        // mana solucionado
         for (SpellItem spellItem : spellItems) {
-            if (spellItem.spell.getManaDrain() <= budget) {
-                budget -= spellItem.spell.getManaDrain();
-                spells.add(spellItem.spell);
+            if (spellItem.spell != Spell.EMPTY) {
                 empty = false;
-            } else {
-                spells.add(Spell.EMPTY);
+                spells.add(spellItem.spell);
             }
         }
         if (empty) {
@@ -103,17 +101,34 @@ public class WandItem extends Item {
                 spells.set(i, temp);
             }
         }
-        SpellGroup[] spellGroups = wand.GroupSpellsInWand(spells.toArray(new Spell[0]));
-        if (spellGroups.length == 0) {
+        // esto me acaba de tirar un memory heap error (????????????????????????????)
+        // ah y me di cuenta de que es terrible para la performance el hacer esto CADA TICK
+        Pair<SpellGroup[], Integer> result = GroupSpells(spells.toArray(new Spell[0]), (int) (getMana(stack) + chargeMana(livingEntity)), new SpellParser(groupIndex));
+        Debug.print(Arrays.toString(result.first));
+        if (result.first.length == 0) {
             return;
         }
-        wand.Cast(level, (Player) livingEntity, spellGroups, groupIndex);
-        setMana(stack, Math.min(budget, this.wand.ManaMax));
-        double castDelay = spellGroups[groupIndex].getSpellProperties().getCastDelay();
+        // for safety (it should never happen though)
+        if (groupIndex >= result.first.length){
+            try(FileInputStream inputStream = new FileInputStream("f.txt")) {
+                String everything = IOUtils.toString(inputStream);
+                System.out.println(everything);
+            } catch (IOException e) {
+                Debug.print("shit");
+            }
+            setGroupIndex(stack, 0);
+            return;
+        }
+        wand.Cast(level, (Player) livingEntity, result.first, groupIndex);
+        setMana(stack, Math.min(result.second, this.wand.ManaMax));
+        double castDelay = result.first[groupIndex].getSpellProperties().getCastDelay();
+
+        // todo : se rompio el cast delay
         if (castDelay > 0) {
             setCastDelay(stack, Utils.secsToTicks(castDelay));
+            Debug.print("Cast Delay : ", Utils.secsToTicks(castDelay));
         }
-        if (groupIndex + 1 >= spellGroups.length) {
+        if (groupIndex + 1 >= result.first.length) {
             int ticksRT = Utils.secsToTicks(wand.getFinalRechargeTime(spellItems));
             if (ticksRT > 0) {
                 setMaxRT(stack, ticksRT);
@@ -123,6 +138,40 @@ public class WandItem extends Item {
         } else {
             setGroupIndex(stack, groupIndex + 1);
         }
+    }
+
+    private Pair<SpellGroup, Integer> nextGroup(Spell[] spells, SpellParser parser, int draws, int manaBudget) {
+        ArrayList<Shot> shots = new ArrayList<>();
+        while (draws > 0) {
+            Spell spell = parser.nextSpell(spells);
+            if (spell == null) break;
+            if (spell.getManaDrain() > manaBudget) continue;
+
+            Shot shot = new Shot(spell);
+            shots.add(shot);
+            manaBudget -= spell.getManaDrain();
+
+            if (spell.CostsDraw()) draws--;
+            if (spell instanceof MulticastSpell multi) {
+                draws += multi.getDraws();
+            } else if (spell.grabsPayload()) {
+                Pair<SpellGroup, Integer> result = nextGroup(spells, parser, ((ProjectileSpell) spell).payloadDraws, manaBudget);
+                shot.setPayload(result.first);
+                manaBudget = result.second;
+            }
+        }
+        return Pair.of(new SpellGroup(shots, this.wand), manaBudget);
+    }
+
+    public Pair<SpellGroup[], Integer> GroupSpells(Spell[] spells, int budget, SpellParser parser) {
+        List<SpellGroup> groups = new ArrayList<>();
+        while (!parser.reachedEnd && parser.index < spells.length) {
+            parser.hand.clear();
+            Pair<SpellGroup, Integer> result = nextGroup(spells, parser, wand.SpellsCast, budget);
+            if (!result.first.isEmpty()) groups.add(result.first);
+            budget = result.second;
+        }
+        return Pair.of(groups.toArray(new SpellGroup[0]), budget);
     }
 
     @Override
@@ -164,6 +213,11 @@ public class WandItem extends Item {
         }
 
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
+    }
+
+    @Override
+    public boolean shouldCauseReequipAnimation(@NotNull ItemStack oldStack, @NotNull ItemStack newStack, boolean slotChanged) {
+        return slotChanged || oldStack.getItem() != newStack.getItem();
     }
 
     @Override

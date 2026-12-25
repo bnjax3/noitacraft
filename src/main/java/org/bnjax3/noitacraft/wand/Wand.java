@@ -1,8 +1,10 @@
 package org.bnjax3.noitacraft.wand;
 
+import com.ibm.icu.impl.Pair;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import org.bnjax3.noitacraft.item.SpellItem;
+import org.bnjax3.noitacraft.other.Debug;
 import org.bnjax3.noitacraft.spell.main_classes.*;
 
 import javax.annotation.Nonnull;
@@ -10,13 +12,13 @@ import java.util.*;
 
 @SuppressWarnings("ClassCanBeRecord")
 public class Wand {
-    // unchangeable
+    // immutable
     public final boolean Shuffle;
     public final int SpellsCast;
     public final int ManaMax;
     public final int Capacity;
     public final int ManaChargeSpeed;
-    // spells can change in  block:
+    // group dependant:
     public final float CastDelay; // in seconds
     public final float Spread; // degrees
     public final float SpeedMult;
@@ -39,141 +41,9 @@ public class Wand {
         spellGroups[groupIndex].Cast(player, level, player.getEyePosition(0), player.getViewVector(0), true);
     }
 
-    @SuppressWarnings("CommentedOutCode")
-    public SpellGroup[] GroupSpellsInWand(Spell[] spells){
-        // System.out.println("function called");
-        // System.out.println("Spells in wand : \n"+Arrays.toString(spells));
-        ArrayList<SpellGroup> spellGroups = new ArrayList<>();
-        boolean reachedEndOfWand = false;
-        int index = 0; // index of the current spell
-        // cycles through groups
-        while (!reachedEndOfWand){
-            int spellsToDraw = SpellsCast;
-            HashMap<Integer, Spell> spellGroupHash = new HashMap<>(spells.length);
-            // cycles through spells
-            while (spellsToDraw > 0){
-                if (index >= spells.length){
-                    // try wrap
-                    index = 0;
-                    reachedEndOfWand = true;
-                    // System.out.println("trying to wrap");
-                    // if trying to wrap with a spell group that hasnt been added a spell
-                    // in the last iteration, cancel the wrap
-                    if (spellGroupHash.isEmpty()){
-                        // System.out.println("cant wrap");
-                        break;
-                    }
-                }
-                Spell spell = spells[index];
-                // its probably this thats breaking everything
-                // fixed
-                if (groupAlreadyContains(spellGroupHash, index)) {
-                    // System.out.println("reached end of wand");
-                    reachedEndOfWand = true;
-                    break;
-                }
-                if (spell.CountsToCast()) {
-                    // System.out.println("spells to draw : " + spellsToDraw);
-                    spellsToDraw--;
-
-                    // Debug.print("Spell : " + spell);
-                    // Debug.print("grabs payload: " + spell.grabsPayload());
-                    if (spell instanceof MulticastSpell) {
-                        spellsToDraw += ((MulticastSpell) spell).getDraws();
-
-                    } else if (spell.grabsPayload()) {
-                        SpellGroup payload = getTriggerPayload(spells, index + 1, ((TriggerSpell) spell).count, index);
-                        // System.out.println("---------- We're outside the trigger of index " + index + " --------------");
-                        if (spell instanceof TimerSpell){
-                            spell = new LoadedTimerSpell<>((TimerSpell) spell, payload);
-                        } else {
-                            spell = new LoadedTriggerSpell<>((TriggerSpell) spell, payload);
-                        }
-                        // System.out.println(payload.Spells);
-                        // esto se saltearia los hechizos que hayan sido anadidos a la payload del trigger o timer
-                        // (pero crashea a la re bosta)
-                        index += payload.AmountOfSpells();
-                    }
-                    spellGroupHash.put(index,spell);
-                }
-                // System.out.println(" ---* index :" + index);
-                // System.out.println(" ---* spells to grab :" + spellsToDraw);
-                // System.out.println(" ---* reached end of wand: " + reachedEndOfWand);
-                index++;
-            }
-            if (!spellGroupHash.isEmpty()) {
-                // dudo mucho de esta funcion per oespero que ande
-                spellGroups.add(new SpellGroup(new ArrayList<>(spellGroupHash.values()), this));
-            }
-        }
-
-        return spellGroups.toArray(new SpellGroup[0]);
-    }
-
-    // reciem e doy cuenta que esta desactualizado respecto a la otra funcion AAAAAAAAAAAAAAAAA
-    // o no, puede ser que no, no entiendo mi codigo
-    @SuppressWarnings("CommentedOutCode")
-    public SpellGroup getTriggerPayload(Spell[] spells, int indexToStart, int count, int parentTriggerIndex){
-        // System.out.println("------ trying to get trigger " + indexToStart + " payload ------");
-        int index = indexToStart;
-        // this is the index of the first payload spell in the recusion chain
-        // so that if this index is found again it stops the function
-        int spellsToDraw = count;
-        HashMap<Integer, Spell> payloadGroupHash = new HashMap<>(spells.length);
-        while (spellsToDraw > 0){
-            // System.out.println(" ---* We're inside a trigger, index " + index);
-            // System.out.println(" ---* We're inside a trigger, og index " + parentTriggerIndex);
-            if (index >= spells.length){
-                // try wrap
-                index = 0;
-                // System.out.println("trying to wrap inside trigger");
-            }
-            // if trying to wrap to the parent trigger, return no payload
-            if (index == parentTriggerIndex){
-                // System.out.println("attempted to draw parent trigger, payload is null for spell " + index);
-                if (!payloadGroupHash.isEmpty()){
-                    return new SpellGroup(new ArrayList<>(payloadGroupHash.values()), this);
-                } else {
-                    return SpellGroup.EMPTY;
-                }
-            }
-            Spell spell = spells[index];
-            // its probably this thats breaking everything
-            // fixed
-            if (spell.CountsToCast()) {
-                // System.out.println("spells to draw : " + spellsToDraw);
-                spellsToDraw--;
-
-                if (spell instanceof MulticastSpell) {
-                    spellsToDraw += ((MulticastSpell) spell).getDraws();
-
-                } else if (spell.grabsPayload()) {
-                    SpellGroup payload = getTriggerPayload(spells, index + 1, ((TriggerSpell) spell).count, parentTriggerIndex);
-                    if (spell instanceof TimerSpell){
-                        spell = new LoadedTimerSpell<>((TimerSpell) spell, payload);
-                    }  else {
-                        spell = new LoadedTriggerSpell<>((TriggerSpell) spell, payload);
-                    }
-                    // if (payload == null) System.out.println("Payload is checked as null for spell index " + index);
-                }
-                payloadGroupHash.put(index, spell);
-            }
-            index++;
-        }
-        return new SpellGroup(new ArrayList<>(payloadGroupHash.values()), this);
-    }
-
     // will see if a certain spell is already on the group by comparing the index (slot of the wand) its in
     // (two spells should not be able to have the same index)
     // ok this is a really shit way of doing it i think, really large spells could take ages to compile
-    private boolean groupAlreadyContains(HashMap<Integer, Spell> groupHash, int indexOfSpell) {
-        for (int i : groupHash.keySet()){
-            if (i == indexOfSpell){
-                return true;
-            }
-        }
-        return false;
-    }
 
     public double getFinalRechargeTime(@Nonnull SpellItem[] spellItems){
         double toReturn = RechargeTime;

@@ -3,28 +3,17 @@ package org.bnjax3.noitacraft.spell.main_classes;
 public class ProjectileProperties {
     private float speed = 2;
     private float critChance = 0;
-    private float damage = 1;
+    private float damage = 0;
     private int lifetime = 40; // ticks
     private boolean friendlyFire = false;
     private int bounces = 0;
     private float gravity = 0; // block/tick^2??
     private int knockback = 1;
+    private float distPlayerFactor = 0.5f;
     public ProjectileProperties(){
 
     }
-    public ProjectileProperties(float damage){
-        this.damage = damage;
-    }
-    public ProjectileProperties(ProjectileProperties properties){
-        this.speed = properties.speed;
-        this.critChance = properties.critChance;
-        this.damage = properties.damage;
-        this.lifetime = properties.lifetime;
-        this.friendlyFire = properties.friendlyFire;
-        this.bounces = properties.bounces;
-        this.gravity = properties.gravity;
-        this.knockback = properties.knockback;
-    }
+
     public float getSpeed() {
         return speed;
     }
@@ -95,5 +84,13 @@ public class ProjectileProperties {
     public ProjectileProperties setKnockback(int x) {
         this.knockback = x;
         return this;
+    }
+
+    public float getDistPlayerFactor() {
+        return distPlayerFactor;
+    }
+
+    public void setDistPlayerFactor(float distPlayerFactor) {
+        this.distPlayerFactor = distPlayerFactor;
     }
 }
