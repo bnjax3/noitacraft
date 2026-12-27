@@ -23,7 +23,7 @@ public class SpiralArc extends ModifierSpell {
     }
 
     @Override
-    public void ModifyProjectileOnCast(MagicProjectile projectile) {
+    public void ModifyBeforeSpawn(MagicProjectile projectile) {
         projectile.setGravity(0);
     }
 }

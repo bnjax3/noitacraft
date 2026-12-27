@@ -103,6 +103,8 @@ public class Items {
     public static final DeferredItem<SpellItem> SPIRAL_ITEM = registerSpellItem(Spells.SPIRAL);
 
     public static final DeferredItem<SpellItem> LONG_DIST_CAST_ITEM = registerSpellItem(Spells.LONG_DISTANCE_CAST);
+
+    public static final DeferredItem<SpellItem> WAND_RECHARGE_ITEM = registerSpellItem(Spells.RECHARGE_WAND);
     // ----------------------------------------- FUNCTIONS -----------------------------------------------------------
 
     @SuppressWarnings("unchecked")

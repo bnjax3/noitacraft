@@ -17,7 +17,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
-import org.apache.commons.io.IOUtils;
 import org.bnjax3.noitacraft.other.Debug;
 import org.bnjax3.noitacraft.other.Mather;
 import org.bnjax3.noitacraft.other.Utils;
@@ -33,6 +32,8 @@ import org.bnjax3.noitacraft.wand.Wand;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -74,6 +75,7 @@ public class WandItem extends Item {
         return InteractionResultHolder.consume(player.getItemInHand(usedHand));
     }
 
+    // estaba todo bien soy muy idiota nomas
     @Override
     public void onUseTick(@NotNull Level level, @NotNull LivingEntity livingEntity, @NotNull ItemStack stack, int remainingUseDuration) {
         if (level.isClientSide || getCastDelay(stack) > 0 || getRechargeTime(stack) > 0) return;
@@ -101,29 +103,29 @@ public class WandItem extends Item {
                 spells.set(i, temp);
             }
         }
-        // esto me acaba de tirar un memory heap error (????????????????????????????)
-        // ah y me di cuenta de que es terrible para la performance el hacer esto CADA TICK
+        // ah y me di cuenta de que debe ser terrible para la performance el hacer esto CADA TICK (the micro optimizing merchant)
         Pair<SpellGroup[], Integer> result = GroupSpells(spells.toArray(new Spell[0]), (int) (getMana(stack) + chargeMana(livingEntity)), new SpellParser(groupIndex));
+        // esto parece estar andando bien
         Debug.print(Arrays.toString(result.first));
         if (result.first.length == 0) {
             return;
         }
         // for safety (it should never happen though)
         if (groupIndex >= result.first.length){
-            try(FileInputStream inputStream = new FileInputStream("f.txt")) {
-                String everything = IOUtils.toString(inputStream);
-                System.out.println(everything);
+            try (var lines = Files.lines(Path.of("org/bnjax3/noitacraft/item/f.txt"))) {
+                lines.forEach(System.out::println);
             } catch (IOException e) {
                 Debug.print("shit");
             }
+            Debug.print("GI y length: ", groupIndex, result.first.length);
             setGroupIndex(stack, 0);
             return;
         }
-        wand.Cast(level, (Player) livingEntity, result.first, groupIndex);
+        wand.Cast(level, (Player) livingEntity, result.first[groupIndex]);
+        Debug.print("Cast Spell Group: " + result.first[groupIndex]);
         setMana(stack, Math.min(result.second, this.wand.ManaMax));
         double castDelay = result.first[groupIndex].getSpellProperties().getCastDelay();
 
-        // todo : se rompio el cast delay
         if (castDelay > 0) {
             setCastDelay(stack, Utils.secsToTicks(castDelay));
             Debug.print("Cast Delay : ", Utils.secsToTicks(castDelay));
@@ -146,7 +148,6 @@ public class WandItem extends Item {
             Spell spell = parser.nextSpell(spells);
             if (spell == null) break;
             if (spell.getManaDrain() > manaBudget) continue;
-
             Shot shot = new Shot(spell);
             shots.add(shot);
             manaBudget -= spell.getManaDrain();
@@ -159,6 +160,7 @@ public class WandItem extends Item {
                 shot.setPayload(result.first);
                 manaBudget = result.second;
             }
+            spell.DoWandShenanigans(parser, spells, shots, this);
         }
         return Pair.of(new SpellGroup(shots, this.wand), manaBudget);
     }
@@ -217,7 +219,8 @@ public class WandItem extends Item {
 
     @Override
     public boolean shouldCauseReequipAnimation(@NotNull ItemStack oldStack, @NotNull ItemStack newStack, boolean slotChanged) {
-        return slotChanged || oldStack.getItem() != newStack.getItem();
+        // slotChanged || oldStack.getItem() != newStack.getItem()
+        return false;
     }
 
     @Override

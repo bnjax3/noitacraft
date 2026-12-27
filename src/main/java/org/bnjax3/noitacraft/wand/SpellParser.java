@@ -6,7 +6,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 public class SpellParser {
-    public int index = 0;
+    public int index;
     public boolean reachedEnd = false;
     public final Set<Integer> hand = new HashSet<>();
 

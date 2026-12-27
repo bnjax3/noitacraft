@@ -4,10 +4,14 @@ package org.bnjax3.noitacraft.spell.main_classes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import org.bnjax3.noitacraft.item.WandItem;
 import org.bnjax3.noitacraft.spell.projectile.MagicProjectile;
 import org.bnjax3.noitacraft.wand.SpellGroup;
 
 import net.minecraft.world.level.Level;
+import org.bnjax3.noitacraft.wand.SpellParser;
+
+import java.util.ArrayList;
 
 public class Spell {
     public String name; // thought it was better practice to store the name here
@@ -30,9 +34,7 @@ public class Spell {
     }
 
     public void Cast(SpellGroup spellGroup, Entity entity, Level world, Vec3 position, Vec3 rotation){
-        ExecuteBeforeCast(spellGroup, entity, world, position, rotation);
-        ExecuteOnCast(spellGroup, entity, world, position, rotation);
-        ExecuteAfterCast(spellGroup, entity, world, position, rotation);
+        // saque a la bosta los executeOn pq no tenian sentido
     }
 
     public void Modify(SpellGroup spellGroup){
@@ -44,17 +46,9 @@ public class Spell {
         return false;
     }
 
-    public void ExecuteOnCast(SpellGroup spellGroup, Entity entity, Level world, Vec3 position, Vec3 rotation){
-
-    }
-    public void ExecuteBeforeCast(SpellGroup spellGroup, Entity entity, Level world, Vec3 position, Vec3 rotation){
-
-    }
-    public void ExecuteAfterCast(SpellGroup spellGroup, Entity entity, Level world, Vec3 position, Vec3 rotation){
-
-    }
     /**
      * this function is executed by every projectile in the spell group every tick
+     * can be used for path modifiers or particles
      */
     public void OnProjectileTick(MagicProjectile projectile){
 
@@ -68,7 +62,15 @@ public class Spell {
 
     }
 
-    public void ModifyProjectileOnCast(MagicProjectile projectile){
+    public void ModifyBeforeSpawn(MagicProjectile projectile){
+
+    }
+
+    /**
+     * im thinking to use this for like the greek letter spells or other more complex ones that
+     * modify the way the wand itself reads the spells
+     */
+    public void DoWandShenanigans(SpellParser parser, Spell[] spells, ArrayList<Shot> shots, WandItem wandItem) {
 
     }
 
@@ -206,4 +208,5 @@ public class Spell {
     public boolean grabsPayload() {
         return false;
     }
+
 }

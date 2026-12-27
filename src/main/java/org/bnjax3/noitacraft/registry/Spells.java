@@ -4,6 +4,7 @@ package org.bnjax3.noitacraft.registry;
 import org.bnjax3.noitacraft.spell.main_classes.*;
 import org.bnjax3.noitacraft.spell.spells.modifiers.HeavyShot;
 import org.bnjax3.noitacraft.spell.spells.modifiers.Light;
+import org.bnjax3.noitacraft.spell.spells.other.RechargeWandSpell;
 import org.bnjax3.noitacraft.spell.spells.projectiles.LongDistCast;
 import org.bnjax3.noitacraft.spell.spells.paths.SpiralArc;
 import org.bnjax3.noitacraft.spell.spells.projectiles.*;
@@ -105,15 +106,8 @@ public class Spells {
 
     public static final LongDistCast LONG_DISTANCE_CAST = (LongDistCast) new LongDistCast("long_distance_cast", Entities.LONG_DIST_CAST, new ProjectileProperties()
         .setDamage(0).setLifetime(1).setSpeed(4)
-    ).setDistPlayerFactor(0).setTimer(1,1).setCastDelay(-0.083f);
+    ).setDistPlayerFactor(0).setExpiration(1).setCastDelay(-0.083f);
 
-    /*
-    if i ever need to register spell names here
+    public static final RechargeWandSpell RECHARGE_WAND = new RechargeWandSpell("recharge_wand", new SpellProperties().setManaDrain(20).setRechargeTime(-0.42f));
 
-    public static final Map<String, Spell> Spells = new HashMap<String, Spell>(1){{
-       put("spark_bolt", SPARK_BOLT);
-       put("bouncing_burst", BOUNCING_BURST);
-    }};
-
-     */
 }

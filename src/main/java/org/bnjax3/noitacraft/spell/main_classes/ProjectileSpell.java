@@ -23,6 +23,7 @@ public class ProjectileSpell extends Spell {
     public TriggerType triggerType = TriggerType.NONE;
     public int payloadDraws = 0;
     public int timerLifetime = 0;
+    public boolean isStatic = false;
 
     public ProjectileSpell(String name, DeferredHolder<EntityType<?>, ? extends EntityType<? extends MagicProjectile>>  projectileRegistryObject, ProjectileProperties projectileProperties) {
         super(name);
@@ -61,18 +62,12 @@ public class ProjectileSpell extends Spell {
     }
 
     public void Cast(SpellGroup spellGroup, Entity entity, Level world, Vec3 position, Vec3 rotation, SpellGroup payload){
-        ExecuteBeforeCast(spellGroup, entity, world, position, rotation);
-        ExecuteOnCast(spellGroup, entity, world, position, rotation, payload);
-        ExecuteAfterCast(spellGroup, entity, world, position, rotation);
+        Shoot(spellGroup, entity, world, position, rotation, payload);
     }
 
     @Override
     public void Cast(SpellGroup spellGroup, Entity entity, Level world, Vec3 position, Vec3 rotation) {
         this.Cast(spellGroup, entity, world, position, rotation, SpellGroup.EMPTY);
-    }
-
-    public void ExecuteOnCast(SpellGroup spellGroup, Entity entity, Level world, Vec3 position, Vec3 rotation, SpellGroup payload) {
-        Shoot(spellGroup, entity, world, position, rotation, payload);
     }
 
     public void Shoot(SpellGroup group, Entity owner, Level world, Vec3 position, Vec3 dir) {
@@ -102,6 +97,9 @@ public class ProjectileSpell extends Spell {
      * this function is executed by only this projectile every tick
      */
     public void OnProjectileTickUnshared(MagicProjectile projectile) {
+        if (isStatic){
+            projectile.setDeltaMovement(Vec3.ZERO);
+        }
     }
 
     // "me costo tanto pensar y escribir esto que no lo quiero borrar"

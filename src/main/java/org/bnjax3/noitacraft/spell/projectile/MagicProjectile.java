@@ -122,9 +122,7 @@ public class MagicProjectile extends Projectile implements IEntityWithComplexSpa
             EntityHitResult entityHitResult = this.findHitEntity(pos, nextTickPos);
             boolean hitBlockFlag = blockHitResult.getType() != HitResult.Type.MISS && blockCollision();
             boolean hitEntityFlag = entityHitResult != null && entityCollision();
-            Debug.print(Debug.dist(this.level()));
-            Debug.print("Hit Results : ", hitBlockFlag, hitEntityFlag);
-            Debug.print("Spell : " + this.spell.getClass().getName() + " from " + this.spell.name);
+            Debug.print("Spell : " + this.spell.getClass().getName() + " from " + this.spell.name + " on " + Debug.dist(this.level()));
             if (!hitBlockFlag && !hitEntityFlag){
                 // if both miss break the loop and proceed with the movement
                 moveWithDelta(pos, diff);
@@ -251,7 +249,7 @@ public class MagicProjectile extends Projectile implements IEntityWithComplexSpa
         BlockState blockstate = level().getBlockState(hitBlock.getBlockPos());
         blockstate.onProjectileHit(level(), blockstate, hitBlock, this);
         spell.ExecuteOnHit( this, hitBlock);
-        if ((spell.triggerType == TriggerType.TRIGGER || spell.triggerType == TriggerType.TIMER) && payload != SpellGroup.EMPTY){
+        if (spell.triggerType != TriggerType.NONE && payload != SpellGroup.EMPTY){
             bounceAndPoint(hitBlock.getDirection().getNormal());
             Vec3 nDmov = this.getDeltaMovement().normalize();
             payload.Cast(this.getOwner(), this.level(), hitBlock.getLocation().add(nDmov.scale(0.2f)), nDmov);
@@ -278,7 +276,7 @@ public class MagicProjectile extends Projectile implements IEntityWithComplexSpa
         this.setKnockback(spell.baseStats.getKnockback() + spellGroup.getSpellProperties().getKnockbackBonus());
 
         for (Shot shot : spellGroup.shots) {
-            spell.ModifyProjectileOnCast(this);
+            spell.ModifyBeforeSpawn(this);
         }
     }
 

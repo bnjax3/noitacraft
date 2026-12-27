@@ -37,8 +37,8 @@ public class Wand {
         SpeedMult = speedMult;
     }
 
-    public void Cast(Level level, Player player, SpellGroup[] spellGroups, int groupIndex){
-        spellGroups[groupIndex].Cast(player, level, player.getEyePosition(0), player.getViewVector(0), true);
+    public void Cast(Level level, Player player, SpellGroup spellGroup){
+        spellGroup.Cast(player, level, player.getEyePosition(0), player.getViewVector(0), true);
     }
 
     // will see if a certain spell is already on the group by comparing the index (slot of the wand) its in
