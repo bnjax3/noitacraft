@@ -105,6 +105,14 @@ public class Items {
     public static final DeferredItem<SpellItem> LONG_DIST_CAST_ITEM = registerSpellItem(Spells.LONG_DISTANCE_CAST);
 
     public static final DeferredItem<SpellItem> WAND_RECHARGE_ITEM = registerSpellItem(Spells.RECHARGE_WAND);
+
+    public static final DeferredItem<SpellItem> ALPHA_ITEM = registerSpellItem(Spells.ALPHA);
+    public static final DeferredItem<SpellItem> GAMMA_ITEM = registerSpellItem(Spells.GAMMA);
+    public static final DeferredItem<SpellItem> MU_ITEM = registerSpellItem(Spells.MU);
+    public static final DeferredItem<SpellItem> PHI_ITEM = registerSpellItem(Spells.PHI);
+    public static final DeferredItem<SpellItem> SIGMA_ITEM = registerSpellItem(Spells.SIGMA);
+    public static final DeferredItem<SpellItem> TAU_ITEM = registerSpellItem(Spells.TAU);
+    public static final DeferredItem<SpellItem> ZETA_ITEM = registerSpellItem(Spells.ZETA);
     // ----------------------------------------- FUNCTIONS -----------------------------------------------------------
 
     @SuppressWarnings("unchecked")

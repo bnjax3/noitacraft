@@ -1,10 +1,10 @@
 package org.bnjax3.noitacraft.spell.spells.modifiers;
 
-import org.bnjax3.noitacraft.spell.main_classes.ModifierSpell;
+import org.bnjax3.noitacraft.spell.main_classes.Spell;
 import org.bnjax3.noitacraft.spell.main_classes.SpellProperties;
 import org.bnjax3.noitacraft.spell.projectile.MagicProjectile;
 
-public class Light extends ModifierSpell {
+public class Light extends Spell {
     public final int intensity;
     public Light(String name, int intensity, int manaDrain) {
         super(name, new SpellProperties().setManaDrain(manaDrain));

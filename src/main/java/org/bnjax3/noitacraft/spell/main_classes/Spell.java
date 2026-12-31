@@ -4,19 +4,23 @@ package org.bnjax3.noitacraft.spell.main_classes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import org.bnjax3.noitacraft.item.WandItem;
+import org.bnjax3.noitacraft.other.RefInt;
 import org.bnjax3.noitacraft.spell.projectile.MagicProjectile;
+import org.bnjax3.noitacraft.wand.CastingData;
 import org.bnjax3.noitacraft.wand.SpellGroup;
 
 import net.minecraft.world.level.Level;
 import org.bnjax3.noitacraft.wand.SpellParser;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 
+@SuppressWarnings("unused")
 public class Spell {
     public String name; // thought it was better practice to store the name here
     public SpellProperties properties;
     private int uses = -1;
+    public Type type = Type.OTHER;
     public static final Spell EMPTY = new Spell("empty");
 
     public Spell(String name, SpellProperties projectileProperties){
@@ -31,6 +35,11 @@ public class Spell {
     public Spell(String name, int manaDrain){
         this.name = name;
         this.properties = new SpellProperties().setManaDrain(manaDrain);
+    }
+
+    public Spell ofType(Type type1){
+        type = type1;
+        return this;
     }
 
     public void Cast(SpellGroup spellGroup, Entity entity, Level world, Vec3 position, Vec3 rotation){
@@ -69,9 +78,13 @@ public class Spell {
     /**
      * im thinking to use this for like the greek letter spells or other more complex ones that
      * modify the way the wand itself reads the spells
+     * kinda sloppy now but that is a problem for another me
      */
-    public void DoWandShenanigans(SpellParser parser, Spell[] spells, ArrayList<Shot> shots, WandItem wandItem) {
+    public void doWandShenanigans(SpellParser parser, ArrayList<Shot> shots, CastingData data, RefInt draws, RefInt recursion) {
+    }
 
+    public boolean isRecursive(){
+        return false;
     }
 
     public boolean hasPayload() {
@@ -208,5 +221,6 @@ public class Spell {
     public boolean grabsPayload() {
         return false;
     }
+
 
 }

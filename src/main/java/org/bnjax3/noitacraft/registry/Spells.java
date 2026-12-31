@@ -2,13 +2,10 @@ package org.bnjax3.noitacraft.registry;
 
 
 import org.bnjax3.noitacraft.spell.main_classes.*;
-import org.bnjax3.noitacraft.spell.spells.modifiers.HeavyShot;
-import org.bnjax3.noitacraft.spell.spells.modifiers.Light;
-import org.bnjax3.noitacraft.spell.spells.other.RechargeWandSpell;
-import org.bnjax3.noitacraft.spell.spells.projectiles.LongDistCast;
-import org.bnjax3.noitacraft.spell.spells.paths.SpiralArc;
+import org.bnjax3.noitacraft.spell.spells.modifiers.*;
+import org.bnjax3.noitacraft.spell.spells.other.*;
 import org.bnjax3.noitacraft.spell.spells.projectiles.*;
-
+import org.bnjax3.noitacraft.spell.spells.paths.*;
 
 public class Spells {
     /*
@@ -26,6 +23,7 @@ public class Spells {
         .setGravity(0.025f)
         .setLifetime(20).setKnockback(1)
     ).setDistPlayerFactor(0.15f).setCastDelay(0.05f).setSpread(-1);
+
     public static final ProjectileSpell SPARK_BOLT_TRIGGER = (ProjectileSpell) new ProjectileSpell("spark_bolt_trigger", SPARK_BOLT).setTrigger(1).setManaDrain(10);
     public static final ProjectileSpell SPARK_BOLT_TIMER = (ProjectileSpell) new ProjectileSpell("spark_bolt_timer", SPARK_BOLT).setTimer(1, 10).setManaDrain(10); // ahora si
 
@@ -74,40 +72,47 @@ public class Spells {
     public static final MulticastSpell TRIPLE_SCATTER = new MulticastSpell("triple_scatter",1, 3, 20);
     public static final MulticastSpell QUAD_SCATTER = new MulticastSpell("quad_scatter",2,4,40);
 
-    public static final ModifierSpell ADD_MANA = new ModifierSpell("add_mana",new SpellProperties().setManaDrain(-30).setCastDelay(0.17f));
+    public static final Spell ADD_MANA = new Spell("add_mana",new SpellProperties().setManaDrain(-30).setCastDelay(0.17f)).ofType(Type.MODIFIER);
 
-    public static final Light LIGHT = new Light("light",10,1);
-    public static final Light MORE_LIGHT = new Light("more_light",15,2);
+    public static final Light LIGHT = (Light) new Light("light",10,1).ofType(Type.MODIFIER);
+    public static final Light MORE_LIGHT = (Light) new Light("more_light",15,2).ofType(Type.MODIFIER);
 
-    public static final ModifierSpell BOUNCES_PLUS = new ModifierSpell("bounces_plus", new SpellProperties().setBounces(10));
-    public static final ModifierSpell RECHARGE_MINUS = new ModifierSpell("recharge_minus",new SpellProperties().setRechargeTime(-0.33f).setCastDelay(-0.17f).setManaDrain(12));
-    public static final ModifierSpell SPEED_PLUS = new ModifierSpell("speed_plus", new SpellProperties().setSpeedMult(2.5f).setManaDrain(3));
-    public static final ModifierSpell HEAVY_SPREAD = new ModifierSpell("heavy_spread", new SpellProperties().setManaDrain(2).setCastDelay(-0.12f).setRechargeTime(-0.25f).setSpread(720));
-    public static final ModifierSpell LIFETIME_PLUS = new ModifierSpell("lifetime_plus", new SpellProperties().setManaDrain(40).setLifetime(40).setCastDelay(0.22f));
+    public static final Spell BOUNCES_PLUS = new Spell("bounces_plus", new SpellProperties().setBounces(10)).ofType(Type.MODIFIER);
+    public static final Spell RECHARGE_MINUS = new Spell("recharge_minus",new SpellProperties().setRechargeTime(-0.33f).setCastDelay(-0.17f).setManaDrain(12)).ofType(Type.MODIFIER);
+    public static final Spell SPEED_PLUS = new Spell("speed_plus", new SpellProperties().setSpeedMult(2.5f).setManaDrain(3)).ofType(Type.MODIFIER);
+    public static final Spell HEAVY_SPREAD = new Spell("heavy_spread", new SpellProperties().setManaDrain(2).setCastDelay(-0.12f).setRechargeTime(-0.25f).setSpread(720)).ofType(Type.MODIFIER);
+    public static final Spell LIFETIME_PLUS = new Spell("lifetime_plus", new SpellProperties().setManaDrain(40).setLifetime(40).setCastDelay(0.22f)).ofType(Type.MODIFIER);
 
-    public static final SpiralArc SPIRAL = new SpiralArc("spiral_arc", new SpellProperties().setCastDelay(-0.10f).setLifetime(16).setDamageBonus(2.5f));
+    public static final SpiralArc SPIRAL = (SpiralArc) new SpiralArc("spiral_arc", new SpellProperties().setCastDelay(-0.10f).setLifetime(16).setDamageBonus(2.5f)).ofType(Type.MODIFIER);
 
-    public static final ModifierSpell DMG_PLUS = new HeavyShot("damage_plus", new SpellProperties()
+    public static final DmgMod DMG_PLUS = new DmgMod("damage_plus", new SpellProperties()
         .setManaDrain(5).setDamageBonus(2)
         .setRecoil(10).setCastDelay(0.083f));
 
-    public static final ModifierSpell HEAVY_SHOT = new HeavyShot("heavy_shot", new SpellProperties()
+    public static final DmgMod HEAVY_SHOT = new DmgMod("heavy_shot", new SpellProperties()
             .setManaDrain(7).setSpeedMult(0.3f)
             .setDamageBonus(6).setRecoil(50)
             .setCastDelay(0.17f).setKnockbackBonus(2));
 
-    public static final ModifierSpell BLOODLUST = new HeavyShot("bloodlust", new SpellProperties()
+    public static final DmgMod BLOODLUST = new DmgMod("bloodlust", new SpellProperties()
             .setRecoil(30).setDamageBonus(32.5f / 5)
             .setSpread(6).setCastDelay(0.13f)
             .setManaDrain(2).setFriendlyFire(true));
 
-    public static final ModifierSpell SPREAD_MINUS = new ModifierSpell("reduce_spread", new SpellProperties()
-        .setManaDrain(1).setSpread(-60));
+    public static final Spell SPREAD_MINUS = new Spell("reduce_spread", new SpellProperties()
+        .setManaDrain(1).setSpread(-60)).ofType(Type.MODIFIER);
 
     public static final LongDistCast LONG_DISTANCE_CAST = (LongDistCast) new LongDistCast("long_distance_cast", Entities.LONG_DIST_CAST, new ProjectileProperties()
         .setDamage(0).setLifetime(1).setSpeed(4)
-    ).setDistPlayerFactor(0).setExpiration(1).setCastDelay(-0.083f);
+    ).setDistPlayerFactor(0).setExpiration(1).setCastDelay(-0.083f).ofType(Type.UTILITY);
 
-    public static final RechargeWandSpell RECHARGE_WAND = new RechargeWandSpell("recharge_wand", new SpellProperties().setManaDrain(20).setRechargeTime(-0.42f));
+    public static final RechargeWandSpell RECHARGE_WAND = (RechargeWandSpell) new RechargeWandSpell("recharge_wand", new SpellProperties().setManaDrain(20).setRechargeTime(-0.42f)).ofType(Type.UTILITY);
 
+    public static final Alpha ALPHA = new Alpha("alpha", new SpellProperties().setManaDrain(40).setCastDelay(0.25f));
+    public static final Gamma GAMMA = new Gamma("gamma", new SpellProperties().setManaDrain(40).setCastDelay(0.25f));
+    public static final Tau TAU = new Tau("tau", new SpellProperties().setManaDrain(90).setCastDelay(0.583f));
+    public static final Mu MU = new Mu("mu", new SpellProperties().setManaDrain(120).setCastDelay(0.833f));
+    public static final Phi PHI = new Phi("phi", new SpellProperties().setManaDrain(120).setCastDelay(0.833f));
+    public static final Sigma SIGMA = new Sigma("sigma", new SpellProperties().setManaDrain(120).setCastDelay(0.5f));
+    public static final Zeta ZETA = new Zeta("zeta", new SpellProperties().setManaDrain(10));
 }

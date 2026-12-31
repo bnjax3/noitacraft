@@ -27,18 +27,21 @@ public class ProjectileSpell extends Spell {
 
     public ProjectileSpell(String name, DeferredHolder<EntityType<?>, ? extends EntityType<? extends MagicProjectile>>  projectileRegistryObject, ProjectileProperties projectileProperties) {
         super(name);
+        type = Type.PROJECTILE;
         this.projectileRegistryObject = projectileRegistryObject;
         this.baseStats = projectileProperties;
     }
 
     public ProjectileSpell(String name, ProjectileSpell projectileSpell){
         super(name, projectileSpell.properties);
+        type = Type.PROJECTILE;
         this.projectileRegistryObject = projectileSpell.projectileRegistryObject;
         this.baseStats = projectileSpell.baseStats;
     }
 
     public ProjectileSpell(String name, int manaDrain, DeferredHolder<EntityType<?>, ? extends EntityType<? extends MagicProjectile>> projectileRegistryObject, ProjectileProperties projectileProperties) {
         super(name, manaDrain);
+        type = Type.PROJECTILE;
         this.projectileRegistryObject = projectileRegistryObject;
         this.baseStats = projectileProperties;
     }
@@ -58,6 +61,12 @@ public class ProjectileSpell extends Spell {
     public ProjectileSpell setExpiration(int payloadDraws){
         this.payloadDraws = payloadDraws;
         this.triggerType = TriggerType.EXPIRATION;
+        return this;
+    }
+
+    public ProjectileSpell setStatic(){
+        this.type = Type.STATIC;
+        this.isStatic = true;
         return this;
     }
 

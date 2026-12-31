@@ -2,15 +2,16 @@ package org.bnjax3.noitacraft.spell.spells.modifiers;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.phys.Vec3;
-import org.bnjax3.noitacraft.spell.main_classes.ModifierSpell;
+import org.bnjax3.noitacraft.spell.main_classes.Spell;
 import org.bnjax3.noitacraft.spell.main_classes.SpellProperties;
+import org.bnjax3.noitacraft.spell.main_classes.Type;
 import org.bnjax3.noitacraft.spell.projectile.MagicProjectile;
 
-public class HeavyShot extends ModifierSpell {
-    public HeavyShot(String name, SpellProperties properties) {
+public class DmgMod extends Spell {
+    public DmgMod(String name, SpellProperties properties) {
         super(name, properties);
+        type = Type.MODIFIER;
     }
-
 
     @Override
     public void OnProjectileTick(MagicProjectile projectile) {

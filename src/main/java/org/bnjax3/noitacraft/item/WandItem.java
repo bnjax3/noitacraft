@@ -1,7 +1,6 @@
 package org.bnjax3.noitacraft.item;
 
 
-import com.ibm.icu.impl.Pair;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -19,13 +18,12 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import org.bnjax3.noitacraft.other.Debug;
 import org.bnjax3.noitacraft.other.Mather;
+import org.bnjax3.noitacraft.other.RefInt;
 import org.bnjax3.noitacraft.other.Utils;
 import org.bnjax3.noitacraft.registry.Items;
 import org.bnjax3.noitacraft.registry.MobEffects;
-import org.bnjax3.noitacraft.spell.main_classes.MulticastSpell;
-import org.bnjax3.noitacraft.spell.main_classes.ProjectileSpell;
-import org.bnjax3.noitacraft.spell.main_classes.Shot;
-import org.bnjax3.noitacraft.spell.main_classes.Spell;
+import org.bnjax3.noitacraft.spell.main_classes.*;
+import org.bnjax3.noitacraft.wand.CastingData;
 import org.bnjax3.noitacraft.wand.SpellGroup;
 import org.bnjax3.noitacraft.wand.SpellParser;
 import org.bnjax3.noitacraft.wand.Wand;
@@ -44,19 +42,6 @@ public class WandItem extends Item {
     public WandItem(Wand wand) {
         super(new Item.Properties().stacksTo(1));
         this.wand = wand;
-    }
-
-    public SpellItem[] getSpellItems(ItemStack stack) {
-        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        if (!tag.contains("SpellItems")) {
-            // creo uno nuevo si no existe
-            SpellItem[] spellItems = new SpellItem[wand.Capacity];
-            Arrays.fill(spellItems, Items.EMPTY.get());
-            tag.put("SpellItems", Utils.toWandNBT(spellItems));
-            return spellItems;
-        }
-        // leer desde NBT existente
-        return Utils.fromWandNBT(tag.getCompound("SpellItems"));
     }
 
     @Override
@@ -104,33 +89,34 @@ public class WandItem extends Item {
             }
         }
         // ah y me di cuenta de que debe ser terrible para la performance el hacer esto CADA TICK (the micro optimizing merchant)
-        Pair<SpellGroup[], Integer> result = GroupSpells(spells.toArray(new Spell[0]), (int) (getMana(stack) + chargeMana(livingEntity)), new SpellParser(groupIndex));
+        CastingData data = new CastingData(spells.toArray(new Spell[0]), (int) (getMana(stack) + chargeMana(livingEntity)), livingEntity);
+        SpellGroup[] groups = GroupSpells(data, new SpellParser(groupIndex));
         // esto parece estar andando bien
-        Debug.print(Arrays.toString(result.first));
-        if (result.first.length == 0) {
+        Debug.print(Arrays.toString(groups));
+        if (groups.length == 0) {
             return;
         }
         // for safety (it should never happen though)
-        if (groupIndex >= result.first.length){
+        if (groupIndex >= groups.length) {
             try (var lines = Files.lines(Path.of("org/bnjax3/noitacraft/item/f.txt"))) {
                 lines.forEach(System.out::println);
             } catch (IOException e) {
                 Debug.print("shit");
             }
-            Debug.print("GI y length: ", groupIndex, result.first.length);
+            Debug.print("GI y length: ", groupIndex, groups.length);
             setGroupIndex(stack, 0);
             return;
         }
-        wand.Cast(level, (Player) livingEntity, result.first[groupIndex]);
-        Debug.print("Cast Spell Group: " + result.first[groupIndex]);
-        setMana(stack, Math.min(result.second, this.wand.ManaMax));
-        double castDelay = result.first[groupIndex].getSpellProperties().getCastDelay();
+        wand.Cast(level, (Player) livingEntity, groups[groupIndex]);
+        Debug.print("Cast Spell Group: " + groups[groupIndex]);
+        setMana(stack, Math.min(data.mana, this.wand.ManaMax));
+        double castDelay = groups[groupIndex].getSpellProperties().getCastDelay();
 
         if (castDelay > 0) {
             setCastDelay(stack, Utils.secsToTicks(castDelay));
             Debug.print("Cast Delay : ", Utils.secsToTicks(castDelay));
         }
-        if (groupIndex + 1 >= result.first.length) {
+        if (groupIndex + 1 >= groups.length) {
             int ticksRT = Utils.secsToTicks(wand.getFinalRechargeTime(spellItems));
             if (ticksRT > 0) {
                 setMaxRT(stack, ticksRT);
@@ -142,38 +128,50 @@ public class WandItem extends Item {
         }
     }
 
-    private Pair<SpellGroup, Integer> nextGroup(Spell[] spells, SpellParser parser, int draws, int manaBudget) {
+
+    public static SpellGroup nextGroup(SpellParser parser, CastingData data, RefInt draws, RefInt recursion) {
         ArrayList<Shot> shots = new ArrayList<>();
-        while (draws > 0) {
-            Spell spell = parser.nextSpell(spells);
+        if (recursion.value > 3){
+            return SpellGroup.EMPTY;
+        }
+        while (draws.value > 0) {
+            Spell spell = parser.nextSpell(data.spells);
             if (spell == null) break;
-            if (spell.getManaDrain() > manaBudget) continue;
+            if (parser.discard.contains(parser.index) && !parser.reachedEnd){
+                continue;
+            }
+            if (spell.getManaDrain() > data.mana){
+                parser.discard.add(parser.index);
+                continue;
+            }
             Shot shot = new Shot(spell);
             shots.add(shot);
-            manaBudget -= spell.getManaDrain();
+            data.mana -= spell.getManaDrain();
 
-            if (spell.CostsDraw()) draws--;
+            if (spell.CostsDraw()) draws.value--;
             if (spell instanceof MulticastSpell multi) {
-                draws += multi.getDraws();
+                draws.value += multi.getDraws();
             } else if (spell.grabsPayload()) {
-                Pair<SpellGroup, Integer> result = nextGroup(spells, parser, ((ProjectileSpell) spell).payloadDraws, manaBudget);
-                shot.setPayload(result.first);
-                manaBudget = result.second;
+                SpellGroup result = nextGroup(parser, data, new RefInt(((ProjectileSpell) spell).payloadDraws), recursion);
+                shot.setPayload(result);
             }
-            spell.DoWandShenanigans(parser, spells, shots, this);
+            spell.doWandShenanigans(parser, shots, data, draws, recursion);
+            // discard
+            parser.discard.add(parser.index);
         }
-        return Pair.of(new SpellGroup(shots, this.wand), manaBudget);
+        return new SpellGroup(shots);
     }
 
-    public Pair<SpellGroup[], Integer> GroupSpells(Spell[] spells, int budget, SpellParser parser) {
+    public SpellGroup[] GroupSpells(CastingData data, SpellParser parser) {
         List<SpellGroup> groups = new ArrayList<>();
-        while (!parser.reachedEnd && parser.index < spells.length) {
+        parser.discard.clear();
+        while (!parser.reachedEnd && parser.index < data.spells.length) {
             parser.hand.clear();
-            Pair<SpellGroup, Integer> result = nextGroup(spells, parser, wand.SpellsCast, budget);
-            if (!result.first.isEmpty()) groups.add(result.first);
-            budget = result.second;
+            SpellGroup result = nextGroup(parser, data, new RefInt(wand.SpellsCast), new RefInt(1));
+            result.setSpellProperties(new SpellProperties(wand));
+            if (!result.isEmpty()) groups.add(result);
         }
-        return Pair.of(groups.toArray(new SpellGroup[0]), budget);
+        return groups.toArray(new SpellGroup[0]);
     }
 
     @Override
@@ -250,17 +248,30 @@ public class WandItem extends Item {
         }
     }
 
+    public SpellItem[] getSpellItems(ItemStack stack) {
+        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        if (!tag.contains("SpellItems")) {
+            // creo uno nuevo si no existe
+            SpellItem[] spellItems = new SpellItem[wand.Capacity];
+            Arrays.fill(spellItems, Items.EMPTY.get());
+            tag.put("SpellItems", Utils.toWandNBT(spellItems));
+            return spellItems;
+        }
+        // leer desde NBT existente
+        return Utils.fromWandNBT(tag.getCompound("SpellItems"));
+    }
+
+    /** Guarda datos en el stack */
+    public void setSpellItems(ItemStack stack, SpellItem[] spellItems) {
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.put("SpellItems", Utils.toWandNBT(spellItems)));
+    }
+
     public static int getGroupIndex(ItemStack stack) {
         return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getInt("groupIndex");
     }
 
     public void setGroupIndex(ItemStack stack, int value) {
         CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putInt("groupIndex", value));
-    }
-
-    /** Guarda datos en el stack */
-    public void setSpellItems(ItemStack stack, SpellItem[] spellItems) {
-        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.put("SpellItems", Utils.toWandNBT(spellItems)));
     }
 
     public static float getMana(ItemStack stack) {

@@ -7,7 +7,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import org.bnjax3.noitacraft.other.Utils;
-import org.bnjax3.noitacraft.spell.main_classes.ModifierSpell;
 import org.bnjax3.noitacraft.spell.main_classes.MulticastSpell;
 import org.bnjax3.noitacraft.spell.main_classes.ProjectileSpell;
 import org.bnjax3.noitacraft.spell.main_classes.Spell;

@@ -1,10 +1,8 @@
 package org.bnjax3.noitacraft.wand;
 
-import com.ibm.icu.impl.Pair;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import org.bnjax3.noitacraft.item.SpellItem;
-import org.bnjax3.noitacraft.other.Debug;
 import org.bnjax3.noitacraft.spell.main_classes.*;
 
 import javax.annotation.Nonnull;

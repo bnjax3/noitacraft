@@ -15,12 +15,14 @@ public class SpellGroup {
     private SpellProperties spellProperties;
     public static final SpellGroup EMPTY = new SpellGroup(new ArrayList<>(), new SpellProperties());
 
+    public SpellGroup(ArrayList<Shot> spells) {
+        shots = spells;
+        spellProperties = null;
+    }
+
     public SpellGroup(ArrayList<Shot> spells, Wand wand) {
         shots = spells;
         spellProperties = new SpellProperties(wand);
-        for (Shot shot : shots){
-            shot.spell.Modify(this);
-        }
     }
 
     public SpellGroup(ArrayList<Shot> spells, SpellProperties spellProperties) {

@@ -5,6 +5,8 @@ import org.bnjax3.noitacraft.wand.SpellGroup;
 public class Shot {
     public final Spell spell;
     private SpellGroup payload; // empty si no hay
+    public static final Shot EMPTY = new Shot(Spell.EMPTY);
+
     public Shot(Spell spell) {
         this.spell = spell;
         this.payload = SpellGroup.EMPTY;

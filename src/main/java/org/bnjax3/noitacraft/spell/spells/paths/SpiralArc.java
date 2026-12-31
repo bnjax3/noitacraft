@@ -1,11 +1,11 @@
 package org.bnjax3.noitacraft.spell.spells.paths;
 
 import org.bnjax3.noitacraft.other.Mather;
-import org.bnjax3.noitacraft.spell.main_classes.ModifierSpell;
+import org.bnjax3.noitacraft.spell.main_classes.Spell;
 import org.bnjax3.noitacraft.spell.main_classes.SpellProperties;
 import org.bnjax3.noitacraft.spell.projectile.MagicProjectile;
 
-public class SpiralArc extends ModifierSpell {
+public class SpiralArc extends Spell {
     public SpiralArc(String name, SpellProperties properties) {
         super(name, properties);
     }
