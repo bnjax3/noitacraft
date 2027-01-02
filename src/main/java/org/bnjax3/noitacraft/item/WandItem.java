@@ -29,9 +29,6 @@ import org.bnjax3.noitacraft.wand.SpellParser;
 import org.bnjax3.noitacraft.wand.Wand;
 import org.jetbrains.annotations.NotNull;
 
-import java.io.*;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -64,10 +61,13 @@ public class WandItem extends Item {
     @Override
     public void onUseTick(@NotNull Level level, @NotNull LivingEntity livingEntity, @NotNull ItemStack stack, int remainingUseDuration) {
         if (level.isClientSide || getCastDelay(stack) > 0 || getRechargeTime(stack) > 0) return;
+        // WIPE THE SLATE CLEAN. BURN IT DOWN!
+        // AND FROM THE ASHES A NEW CASTING CODE WILL BE BORN
+        // EVOLVED BUT UNTAMED
+        // THE SLOP WILL BE PURGED AND ONLY THE STRONGEST WILL THRIVE
         SpellItem[] spellItems = getSpellItems(stack);
         ArrayList<Spell> spells = new ArrayList<>();
         boolean empty = true;
-        int groupIndex = getGroupIndex(stack);
         // mana solucionado
         for (SpellItem spellItem : spellItems) {
             if (spellItem.spell != Spell.EMPTY) {
@@ -78,8 +78,9 @@ public class WandItem extends Item {
         if (empty) {
             return;
         }
+        int index = getIndex(stack);
         // Shuffle
-        if (this.wand.Shuffle && groupIndex == 0) {
+        if (this.wand.Shuffle && index == 0) {
             for (int i = spells.size() - 1; i > 0; i--) {
                 // swap the place of i with some random index
                 int r = Mather.RANDOM.nextInt(i + 1);
@@ -88,56 +89,67 @@ public class WandItem extends Item {
                 spells.set(i, temp);
             }
         }
+        SpellParser parser = new SpellParser(index);
+        // this should be the total rt of all spell groups minus the wand default one which must be added for the final result
+        float calculationRT = getCalculationRT(stack);
+        int mana = (int) (getMana(stack) + chargeMana(livingEntity));
+        CastingData data = new CastingData(spells.toArray(new Spell[0]), new SpellProperties(wand), livingEntity, mana, wand.SpellsCast);
+        SpellGroup block = makeGroup(parser, data);
+
+        /*
+        OYE BART NO LE DIGAS A NADIE ME QUEDA MUY POCO TIEMPO
+        QUEDA HACER EL MANA, GUARDAR INDEX, CALCULAR BIEN EL RT, HACER QUE MAKEGROUP LEA DESDE EL INDEX QUE ESTA GUARDADO EN LA VARITA,
+         WRAP, DESCARTE COMO LA GENTE EN EL NBT PROBABLEMNTE, TODAVIA QUEDA MUCHO AGHHHHH ME QUEDO SIN BATERIA
+         */
+
+
+        double castDelay = block.getSpellProperties().getCastDelay();
+        if (castDelay > 0) {
+            setCastDelay(stack, Utils.secsToTicks(castDelay));
+        }
+        if (parser.reachedEnd) {
+            int ticksRT = Utils.secsToTicks(calculationRT + wand.RechargeTime);
+            if (ticksRT > 0) {
+                setMaxRT(stack, ticksRT);
+                setRechargeTime(stack, ticksRT);
+            }
+            setIndex(stack, 0);
+        } else {
+            setIndex(stack, parser.index);
+        }
+    }
+
+    /*
         // ah y me di cuenta de que debe ser terrible para la performance el hacer esto CADA TICK (the micro optimizing merchant)
-        CastingData data = new CastingData(spells.toArray(new Spell[0]), (int) (getMana(stack) + chargeMana(livingEntity)), livingEntity);
+        int mana = (int) (getMana(stack) + chargeMana(livingEntity));
+        CastingData data = new CastingData(spells.toArray(new Spell[0]), mana, new SpellProperties(wand), livingEntity);
         SpellGroup[] groups = GroupSpells(data, new SpellParser(groupIndex));
         // esto parece estar andando bien
-        Debug.print(Arrays.toString(groups));
+        Debug.print("Resultado : " + Arrays.toString(groups));
         if (groups.length == 0) {
             return;
         }
         // for safety (it should never happen though)
         if (groupIndex >= groups.length) {
-            try (var lines = Files.lines(Path.of("org/bnjax3/noitacraft/item/f.txt"))) {
-                lines.forEach(System.out::println);
-            } catch (IOException e) {
-                Debug.print("shit");
-            }
+            Debug.print("FUCK");
             Debug.print("GI y length: ", groupIndex, groups.length);
             setGroupIndex(stack, 0);
             return;
         }
         wand.Cast(level, (Player) livingEntity, groups[groupIndex]);
         Debug.print("Cast Spell Group: " + groups[groupIndex]);
-        setMana(stack, Math.min(data.mana, this.wand.ManaMax));
-        double castDelay = groups[groupIndex].getSpellProperties().getCastDelay();
+        setMana(stack, Math.min(mana - groups[groupIndex].getManaDrain(), this.wand.ManaMax));
+     */
 
-        if (castDelay > 0) {
-            setCastDelay(stack, Utils.secsToTicks(castDelay));
-            Debug.print("Cast Delay : ", Utils.secsToTicks(castDelay));
-        }
-        if (groupIndex + 1 >= groups.length) {
-            int ticksRT = Utils.secsToTicks(wand.getFinalRechargeTime(spellItems));
-            if (ticksRT > 0) {
-                setMaxRT(stack, ticksRT);
-                setRechargeTime(stack, ticksRT);
-            }
-            setGroupIndex(stack, 0);
-        } else {
-            setGroupIndex(stack, groupIndex + 1);
-        }
-    }
-
-
-    public static SpellGroup nextGroup(SpellParser parser, CastingData data, RefInt draws, RefInt recursion) {
+    public static SpellGroup makeGroup(SpellParser parser, CastingData data) {
         ArrayList<Shot> shots = new ArrayList<>();
-        if (recursion.value > 3){
+        if (data.recursionLevel > 3){
             return SpellGroup.EMPTY;
         }
-        while (draws.value > 0) {
+        while (data.draws > 0) {
             Spell spell = parser.nextSpell(data.spells);
             if (spell == null) break;
-            if (parser.discard.contains(parser.index) && !parser.reachedEnd){
+            if (parser.discard.contains(parser.index)){
                 continue;
             }
             if (spell.getManaDrain() > data.mana){
@@ -148,30 +160,41 @@ public class WandItem extends Item {
             shots.add(shot);
             data.mana -= spell.getManaDrain();
 
-            if (spell.CostsDraw()) draws.value--;
+            if (spell.CostsDraw()) data.draws--;
             if (spell instanceof MulticastSpell multi) {
-                draws.value += multi.getDraws();
+                data.draws += multi.getDraws();
             } else if (spell.grabsPayload()) {
-                SpellGroup result = nextGroup(parser, data, new RefInt(((ProjectileSpell) spell).payloadDraws), recursion);
-                shot.setPayload(result);
+                shot.setPayload(makeGroup(parser, data.copyOf().setDraws(((ProjectileSpell) spell).payloadDraws)));
             }
-            spell.doWandShenanigans(parser, shots, data, draws, recursion);
-            // discard
-            parser.discard.add(parser.index);
+            spell.doWandShenanigans(parser, shots, data);
         }
-        return new SpellGroup(shots);
+        return new SpellGroup(shots).setSpellProperties(data.baseWandProperties);
     }
 
+    /*
     public SpellGroup[] GroupSpells(CastingData data, SpellParser parser) {
         List<SpellGroup> groups = new ArrayList<>();
         parser.discard.clear();
         while (!parser.reachedEnd && parser.index < data.spells.length) {
             parser.hand.clear();
             SpellGroup result = nextGroup(parser, data, new RefInt(wand.SpellsCast), new RefInt(1));
-            result.setSpellProperties(new SpellProperties(wand));
             if (!result.isEmpty()) groups.add(result);
         }
+        Debug.print("HAND, DISCARD");
+        Debug.print(String.valueOf(parser.discard));
+        Debug.print(String.valueOf(parser.hand));
         return groups.toArray(new SpellGroup[0]);
+    }
+     */
+
+    public float getFinalRechargeTime(SpellGroup[] spellGroups){
+        float v = wand.RechargeTime;
+        for (SpellGroup sg : spellGroups){
+            for (Shot shot : sg.shots){
+                v += shot.spell.getRechargeTime();
+            }
+        }
+        return v;
     }
 
     @Override
@@ -266,12 +289,20 @@ public class WandItem extends Item {
         CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.put("SpellItems", Utils.toWandNBT(spellItems)));
     }
 
-    public static int getGroupIndex(ItemStack stack) {
-        return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getInt("groupIndex");
+    public static int getIndex(ItemStack stack) {
+        return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getInt("index");
     }
 
-    public void setGroupIndex(ItemStack stack, int value) {
-        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putInt("groupIndex", value));
+    public void setIndex(ItemStack stack, int value) {
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putInt("index", value));
+    }
+
+    public static float getCalculationRT(ItemStack stack) {
+        return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getFloat("rtcalc");
+    }
+
+    public static void setFinalRT(ItemStack stack, float value) {
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putFloat("rtcalc", value));
     }
 
     public static float getMana(ItemStack stack) {

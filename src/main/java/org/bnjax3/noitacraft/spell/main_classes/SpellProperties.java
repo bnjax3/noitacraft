@@ -29,7 +29,7 @@ public class SpellProperties {
 
     }
     public void Change(Spell spell){
-        if (spell instanceof ModifierSpell){
+        if (spell.type == Type.MODIFIER){
             Change(spell.properties);
             return;
         }

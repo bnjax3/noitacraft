@@ -9,6 +9,7 @@ import org.bnjax3.noitacraft.entity.projectiles.LongDistanceCastProjectile;
 import org.bnjax3.noitacraft.other.Debug;
 import org.bnjax3.noitacraft.spell.main_classes.ProjectileProperties;
 import org.bnjax3.noitacraft.spell.main_classes.ProjectileSpell;
+import org.bnjax3.noitacraft.spell.main_classes.Type;
 import org.bnjax3.noitacraft.spell.projectile.MagicProjectile;
 import org.bnjax3.noitacraft.wand.SpellGroup;
 
@@ -17,7 +18,7 @@ import static org.bnjax3.noitacraft.other.Mather.ApplySpread;
 @SuppressWarnings("unchecked")
 public class LongDistCast extends ProjectileSpell {
     public LongDistCast(String name, DeferredHolder<EntityType<?>, ? extends EntityType<? extends MagicProjectile>> projectileRegistryObject, ProjectileProperties projectileProperties) {
-        super(name, projectileRegistryObject, projectileProperties);
+        super(name, projectileRegistryObject, projectileProperties, Type.UTILITY);
     }
 
     @Override
@@ -34,5 +35,10 @@ public class LongDistCast extends ProjectileSpell {
         Debug.print("Spawning: " + projectile.getClass().getName());
         Debug.print("Entity type: " + projectile.getType());
         world.addFreshEntity(projectile);
+    }
+
+    @Override
+    public ProjectileSpell copyOf(ProjectileSpell spell) {
+        return new LongDistCast(spell.name, spell.projectileRegistryObject, spell.baseStats);
     }
 }

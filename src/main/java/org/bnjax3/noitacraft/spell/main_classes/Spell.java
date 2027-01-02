@@ -4,14 +4,12 @@ package org.bnjax3.noitacraft.spell.main_classes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import org.bnjax3.noitacraft.other.RefInt;
 import org.bnjax3.noitacraft.spell.projectile.MagicProjectile;
 import org.bnjax3.noitacraft.wand.CastingData;
 import org.bnjax3.noitacraft.wand.SpellGroup;
 
 import net.minecraft.world.level.Level;
 import org.bnjax3.noitacraft.wand.SpellParser;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 
@@ -80,7 +78,7 @@ public class Spell {
      * modify the way the wand itself reads the spells
      * kinda sloppy now but that is a problem for another me
      */
-    public void doWandShenanigans(SpellParser parser, ArrayList<Shot> shots, CastingData data, RefInt draws, RefInt recursion) {
+    public void doWandShenanigans(SpellParser parser, ArrayList<Shot> shots, CastingData data) {
     }
 
     public boolean isRecursive(){
@@ -221,6 +219,5 @@ public class Spell {
     public boolean grabsPayload() {
         return false;
     }
-
 
 }

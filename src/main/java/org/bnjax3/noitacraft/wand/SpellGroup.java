@@ -17,7 +17,6 @@ public class SpellGroup {
 
     public SpellGroup(ArrayList<Shot> spells) {
         shots = spells;
-        spellProperties = null;
     }
 
     public SpellGroup(ArrayList<Shot> spells, Wand wand) {
@@ -33,17 +32,18 @@ public class SpellGroup {
         }
     }
 
+    @SuppressWarnings("")
     public void Cast(Entity entity, Level world, Vec3 position, Vec3 dir, boolean castByHand){
         // listen and learn; a schizofrenic is talking
         for (Shot shot : shots){
             shot.spell.Modify(this);
         }
         for (Shot shot : shots){
-            Debug.print("Clases en spellgroup : " + shot.spell.getClass().getName() + " from " + shot.spell.name + " payload " + shot.hasPayload());
             if (shot.spell instanceof ProjectileSpell && castByHand) {
                 position = position.add(dir.scale(((ProjectileSpell) shot.spell).getDistPlayerFactor()));
             }
-            if (shot.spell.grabsPayload()) {
+            if (shot.hasPayload()) {
+                // por norma un spell que no sea projectile no puede tener payload
                 ((ProjectileSpell) shot.spell).Cast(this, entity, world, position, dir, shot.getPayload());
             } else {
                 shot.spell.Cast(this, entity, world, position, dir);
@@ -85,8 +85,12 @@ public class SpellGroup {
         return spellProperties;
     }
 
-    public void setSpellProperties(SpellProperties spellProperties) {
+    public SpellGroup setSpellProperties(SpellProperties spellProperties) {
         this.spellProperties = spellProperties;
+        return this;
     }
-    
+
+    public int getManaDrain() {
+        return this.spellProperties.getManaDrain();
+    }
 }

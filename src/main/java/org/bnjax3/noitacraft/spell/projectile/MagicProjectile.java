@@ -122,7 +122,7 @@ public class MagicProjectile extends Projectile implements IEntityWithComplexSpa
             EntityHitResult entityHitResult = this.findHitEntity(pos, nextTickPos);
             boolean hitBlockFlag = blockHitResult.getType() != HitResult.Type.MISS && blockCollision();
             boolean hitEntityFlag = entityHitResult != null && entityCollision();
-            Debug.print("Spell : " + this.spell.getClass().getName() + " from " + this.spell.name + " on " + Debug.dist(this.level()));
+            // Debug.print("Spell : " + this.spell.getClass().getName() + " from " + this.spell.name + " on " + Debug.dist(this.level()));
             if (!hitBlockFlag && !hitEntityFlag){
                 // if both miss break the loop and proceed with the movement
                 moveWithDelta(pos, diff);

@@ -1,6 +1,5 @@
 package org.bnjax3.noitacraft.spell.spells.other;
 
-import org.bnjax3.noitacraft.other.RefInt;
 import org.bnjax3.noitacraft.spell.main_classes.Shot;
 import org.bnjax3.noitacraft.spell.main_classes.Spell;
 import org.bnjax3.noitacraft.spell.main_classes.SpellProperties;
@@ -15,12 +14,10 @@ public class RechargeWandSpell extends Spell {
         super(name, projectileProperties);
     }
 
-    // todo: no anda (?)
     @Override
-    public void doWandShenanigans(SpellParser parser, ArrayList<Shot> shots, CastingData data, RefInt draws, RefInt recursion) {
-        // actually debrowned
-        parser.reachedEnd = true;
-        draws.value = 0;
+    public void doWandShenanigans(SpellParser parser, ArrayList<Shot> shots, CastingData data) {
+        // actually genius?
+        parser.forceStop();
     }
 
     @Override

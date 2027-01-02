@@ -46,6 +46,18 @@ public class ProjectileSpell extends Spell {
         this.baseStats = projectileProperties;
     }
 
+    public ProjectileSpell(String name, DeferredHolder<EntityType<?>, ? extends EntityType<? extends MagicProjectile>> projectileRegistryObject,
+                           ProjectileProperties projectileProperties, Type spellType) {
+        super(name);
+        this.projectileRegistryObject = projectileRegistryObject;
+        this.baseStats = projectileProperties;
+        type = spellType;
+    }
+
+    public ProjectileSpell copyOf(ProjectileSpell spell) {
+        return new ProjectileSpell(spell.name, spell.projectileRegistryObject, spell.baseStats, spell.type);
+    }
+
     public ProjectileSpell setTrigger(int payloadDraws){
         this.payloadDraws = payloadDraws;
         this.triggerType = TriggerType.TRIGGER;

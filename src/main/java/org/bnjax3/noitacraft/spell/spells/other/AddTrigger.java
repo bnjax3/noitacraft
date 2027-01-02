@@ -1,13 +1,12 @@
 package org.bnjax3.noitacraft.spell.spells.other;
 
-import org.bnjax3.noitacraft.other.RefInt;
-import org.bnjax3.noitacraft.spell.main_classes.Shot;
-import org.bnjax3.noitacraft.spell.main_classes.Spell;
-import org.bnjax3.noitacraft.spell.main_classes.SpellProperties;
+import org.bnjax3.noitacraft.spell.main_classes.*;
 import org.bnjax3.noitacraft.wand.CastingData;
 import org.bnjax3.noitacraft.wand.SpellParser;
 
 import java.util.ArrayList;
+
+import static org.bnjax3.noitacraft.item.WandItem.makeGroup;
 
 public class AddTrigger extends Spell {
     public AddTrigger(String name, SpellProperties projectileProperties) {
@@ -15,9 +14,25 @@ public class AddTrigger extends Spell {
     }
 
     @Override
-    public void doWandShenanigans(SpellParser parser, ArrayList<Shot> shots, CastingData data, RefInt draws, RefInt recursion) {
+    public void doWandShenanigans(SpellParser parser, ArrayList<Shot> shots, CastingData data) {
         for (int i = parser.index; i < data.spells.length; i++){
-
+            Spell target = parser.nextSpell(data.spells);
+            ArrayList<Integer> toDiscard = new ArrayList<>();
+            switch (target.type){
+                case PROJECTILE, MATERIAL, STATIC, UTILITY: {
+                    if (target instanceof ProjectileSpell){
+                        Shot shot = new Shot(((ProjectileSpell) target).copyOf((ProjectileSpell) target).setTrigger(1));
+                        shot.setPayload(makeGroup(parser, data.copyOf().setDraws(1)));
+                        toDiscard.add(parser.index);
+                        shots.add(shot);
+                        parser.discard.addAll(toDiscard);
+                    }
+                    break;
+                }
+                case MODIFIER: {
+                    toDiscard.add(parser.index);
+                }
+            }
         }
     }
 

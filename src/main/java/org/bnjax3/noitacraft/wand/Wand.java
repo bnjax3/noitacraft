@@ -2,10 +2,8 @@ package org.bnjax3.noitacraft.wand;
 
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import org.bnjax3.noitacraft.item.SpellItem;
 import org.bnjax3.noitacraft.spell.main_classes.*;
 
-import javax.annotation.Nonnull;
 import java.util.*;
 
 @SuppressWarnings("ClassCanBeRecord")
@@ -39,21 +37,7 @@ public class Wand {
         spellGroup.Cast(player, level, player.getEyePosition(0), player.getViewVector(0), true);
     }
 
-    // will see if a certain spell is already on the group by comparing the index (slot of the wand) its in
-    // (two spells should not be able to have the same index)
-    // ok this is a really shit way of doing it i think, really large spells could take ages to compile
-
-    public double getFinalRechargeTime(@Nonnull SpellItem[] spellItems){
-        double toReturn = RechargeTime;
-        // System.out.println(Arrays.toString(spellItems));
-        for (SpellItem spellItem : spellItems){
-            toReturn += spellItem.spell.getRechargeTime();
-        }
-        // System.out.println(toReturn);
-        return toReturn;
-    }
-
-
+    // yep that was a shit method
 
     @Override
     public String toString() {

@@ -84,7 +84,7 @@ public class WandAltarEntity extends BlockEntity {
 
     public void extractWand() {
         ItemStack wandItem = getWandWithSpells();
-        ((WandItem) wandItem.getItem()).setGroupIndex(wandItem, 0);
+        ((WandItem) wandItem.getItem()).setIndex(wandItem, 0);
         clearSpellSlots(((WandItem) wandItem.getItem()).getSpellItems(wandItem).length);
     }
 

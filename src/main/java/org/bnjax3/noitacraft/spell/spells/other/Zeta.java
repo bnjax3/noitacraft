@@ -8,7 +8,6 @@ import net.minecraft.world.item.component.CustomData;
 import org.bnjax3.noitacraft.item.SpellItem;
 import org.bnjax3.noitacraft.item.WandItem;
 import org.bnjax3.noitacraft.other.Mather;
-import org.bnjax3.noitacraft.other.RefInt;
 import org.bnjax3.noitacraft.other.Utils;
 import org.bnjax3.noitacraft.spell.main_classes.Shot;
 import org.bnjax3.noitacraft.spell.main_classes.Spell;
@@ -24,7 +23,7 @@ public class Zeta extends Spell {
     }
 
     @Override
-    public void doWandShenanigans(SpellParser parser, ArrayList<Shot> shots, CastingData data, RefInt draws, RefInt recursion) {
+    public void doWandShenanigans(SpellParser parser, ArrayList<Shot> shots, CastingData data) {
         if (data.livingEntity instanceof Player){
             ArrayList<Spell> avaliable = new ArrayList<>();
             for (ItemStack stack : (data.livingEntity).getAllSlots()){

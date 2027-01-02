@@ -1,6 +1,5 @@
 package org.bnjax3.noitacraft.spell.spells.other;
 
-import org.bnjax3.noitacraft.other.RefInt;
 import org.bnjax3.noitacraft.spell.main_classes.ProjectileSpell;
 import org.bnjax3.noitacraft.spell.main_classes.Shot;
 import org.bnjax3.noitacraft.spell.main_classes.Spell;
@@ -16,7 +15,7 @@ public class Sigma extends Spell {
     }
 
     @Override
-    public void doWandShenanigans(SpellParser parser, ArrayList<Shot> shots, CastingData data, RefInt draws, RefInt recursion) {
+    public void doWandShenanigans(SpellParser parser, ArrayList<Shot> shots, CastingData data) {
         draws.pp();
         for (Spell spell : data.spells){
             if (spell instanceof ProjectileSpell && ((ProjectileSpell) spell).isStatic){

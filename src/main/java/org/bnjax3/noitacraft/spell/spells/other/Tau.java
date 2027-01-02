@@ -1,7 +1,6 @@
 package org.bnjax3.noitacraft.spell.spells.other;
 
 import org.bnjax3.noitacraft.item.WandItem;
-import org.bnjax3.noitacraft.other.RefInt;
 import org.bnjax3.noitacraft.spell.main_classes.*;
 import org.bnjax3.noitacraft.wand.CastingData;
 import org.bnjax3.noitacraft.wand.SpellGroup;
@@ -15,16 +14,17 @@ public class Tau extends CopySpell {
     }
 
     @Override
-    public void doWandShenanigans(SpellParser parser, ArrayList<Shot> shots, CastingData data, RefInt draws, RefInt recursion) {
+    public void doWandShenanigans(SpellParser parser, ArrayList<Shot> shots, CastingData data) {
         // doesnt wrap YYYIIIIPEEEE
         // larpea de copia 1, evalua, se queda con el spellgroup de 1 draw y hace lo mismo con el otro creo
+        super.doWandShenanigans(parser, shots, data);
         Spell[] nextSpells = getNext2Spells(parser.index + 1, data.spells);
         SpellParser copyParser = new SpellParser(parser.index);
         for (int i = 0; i < 2; i++){
             // esto me suena que funcionaria CREO y SUEÑO
             data.spells[parser.index] = nextSpells[i];
-            if (nextSpells[i].isRecursive()) recursion.pp();
-            SpellGroup spellGroupCopy = WandItem.nextGroup(copyParser, data, new RefInt(1), recursion);
+            if (nextSpells[i].isRecursive()) data.recursionLevel++;
+            SpellGroup spellGroupCopy = WandItem.makeGroup(copyParser, data.copyOf().setDraws(1));
             shots.addAll(spellGroupCopy.shots);
         }
     }
